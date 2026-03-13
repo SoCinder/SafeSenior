@@ -36,7 +36,7 @@ const registerUser = async (req, res) => {
             fullName,
             email,
             password: hashedPassword,
-            role: role || "senior",
+            role: role || "Senior",
             phone,
             emergencyContactName,
             emergencyContactPhone,
@@ -53,6 +53,7 @@ const registerUser = async (req, res) => {
             },
         });
     } catch (error) {
+        console.error("REGISTER ERROR:", error);
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
