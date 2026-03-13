@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ProfilePage from "./pages/ProfilePage"; 
 import SeniorPage from "./pages/SeniorPage";
 import CaregiverPage from "./pages/CaregiverPage";
 import AdminPage from "./pages/AdminPage";
@@ -19,18 +20,9 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!allowedRoles.includes(user.role)) {
-    if (user.role === "Senior") {
-      return <Navigate to="/Senior" replace />;
-    }
-
-    if (user.role === "Caregiver") {
-      return <Navigate to="/Caregiver" replace />;
-    }
-
-    if (user.role === "Admin") {
-      return <Navigate to="/Admin" replace />;
-    }
-
+    if (user.role === "Senior") return <Navigate to="/Senior" replace />;
+    if (user.role === "Caregiver") return <Navigate to="/Caregiver" replace />;
+    if (user.role === "Admin") return <Navigate to="/Admin" replace />;
     return <Navigate to="/" replace />;
   }
 
@@ -39,7 +31,6 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 function App() {
   const location = useLocation();
-
   const authRoutes = ["/", "/register"];
   const hideNavbar = authRoutes.includes(location.pathname);
 
@@ -50,6 +41,16 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+
+        {/* ProfilePage available to all logged-in users */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver", "Admin"]}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/Senior"

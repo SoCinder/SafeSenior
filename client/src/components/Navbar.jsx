@@ -4,7 +4,8 @@ import "./Navbar.css";
 function Navbar() {
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const storedUser = localStorage.getItem("user");
+  const user = storedUser ? JSON.parse(storedUser) : null;
   const role = user?.role;
 
   const handleLogout = () => {
@@ -20,43 +21,31 @@ function Navbar() {
       <div className="navbar-links">
         {role === "Senior" && (
           <>
-            <Link to="/Senior" className="nav-link">
-              Home
-            </Link>
-            <Link to="/medications" className="nav-link">
-              Medications
-            </Link>
-            <Link to="/checkins" className="nav-link">
-              Check-ins
-            </Link>
-            <Link to="/alerts" className="nav-link">
-              Alerts
-            </Link>
+            <Link to="/Senior" className="nav-link">Home</Link>
+            <Link to="/medications" className="nav-link">Medications</Link>
+            <Link to="/checkins" className="nav-link">Check-ins</Link>
+            <Link to="/alerts" className="nav-link">Alerts</Link>
           </>
         )}
 
         {role === "Caregiver" && (
           <>
-            <Link to="/Caregiver" className="nav-link">
-              Home
-            </Link>
-            <Link to="/medications" className="nav-link">
-              Medications
-            </Link>
-            <Link to="/checkins" className="nav-link">
-              Check-ins
-            </Link>
-            <Link to="/alerts" className="nav-link">
-              Alerts
-            </Link>
+            <Link to="/Caregiver" className="nav-link">Home</Link>
+            <Link to="/medications" className="nav-link">Medications</Link>
+            <Link to="/checkins" className="nav-link">Check-ins</Link>
+            <Link to="/alerts" className="nav-link">Alerts</Link>
           </>
         )}
 
         {role === "Admin" && (
-          <Link to="/Admin" className="nav-link">
-            Home
-          </Link>
+          <Link to="/Admin" className="nav-link">Home</Link>
         )}
+
+        {user && (
+          <Link to="/profile" className="nav-link">Profile</Link>
+        )}
+
+        {user && <span className="nav-user">{user.fullName}</span>}
 
         <button onClick={handleLogout} className="logout-button">
           Logout
