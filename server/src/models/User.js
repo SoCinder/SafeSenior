@@ -1,45 +1,57 @@
 const mongoose = require("mongoose");
 
+//create the schema for all users in the system
 const userSchema = new mongoose.Schema(
-    {
-        fullName: {
-            type: String,
-            required: true,
-            trim: true,
-        },
-        email: {
-            type: String,
-            required: true,
-            unique: true,
-            lowercase: true,
-            trim: true,
-        },
-        password: {
-            type: String,
-            required: true,
-            minlength: 6,
-        },
-        role: {
-            type: String,
-            enum: ["senior", "caregiver", "admin"],
-            default: "senior",
-        },
-        phone: {
-            type: String,
-            default: "",
-        },
-        emergencyContactName: {
-            type: String,
-            default: "",
-        },
-        emergencyContactPhone: {
-            type: String,
-            default: "",
-        },
+  {
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
     },
-    {
-        timestamps: true,
-    }
+
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+
+    password: {
+      type: String,
+      required: true,
+    },
+
+    role: {
+      type: String,
+      enum: ["Senior", "Caregiver", "Admin"],
+      required: true,
+    },
+
+    phone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    emergencyContactName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    emergencyContactPhone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+  },
+  {
+    //automatically add createdAt and updatedAt fields
+    timestamps: true,
+  }
 );
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model("User", userSchema);
+
+module.exports = User;
