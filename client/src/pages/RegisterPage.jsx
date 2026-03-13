@@ -5,7 +5,7 @@ export default function RegisterPage() {
     fullName: "",
     email: "",
     password: "",
-    role: "senior",
+    role: "Senior",
     phone: "",
     emergencyContactName: "",
     emergencyContactPhone: "",
@@ -39,7 +39,7 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         setIsError(true);
-        setMessage(data.message || "Registration failed.");
+        setMessage(data.error || data.message || "Registration failed.");
         return;
       }
 
@@ -128,9 +128,9 @@ export default function RegisterPage() {
               onChange={handleChange}
               style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
             >
-              <option value="senior">Senior</option>
-              <option value="caregiver">Caregiver</option>
-              <option value="admin">Admin</option>
+              <option value="Senior">Senior</option>
+              <option value="Caregiver">Caregiver</option>
+              <option value="Admin">Admin</option>
             </select>
           </div>
 
