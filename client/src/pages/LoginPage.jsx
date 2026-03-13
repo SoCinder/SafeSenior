@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
+
+    const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -29,11 +31,21 @@ export default function LoginPage() {
             }
 
             localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-            setMessage("Login Successful");
+            setMessage("Login successful");
 
             console.log("User:", data.user);
             console.log("Token:", data.token);
+
+            if (data.user.role === "Senior") {
+              navigate("/Senior");
+            } else if (data.user.role === "Caregiver"){
+              navigate("/Caregiver");
+            } else if (data.user.role === "Admin"){
+              navigate("/Admin");
+            }
+
         } catch (error) {
             console.error(error);
             setMessage("Server error");
