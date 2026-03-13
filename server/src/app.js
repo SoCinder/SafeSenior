@@ -1,5 +1,11 @@
 const express = require("express");
+
 const cors = require("cors");
+
+const userRoutes = require("./routes/userRoutes");
+const connectionRoutes = require("./routes/connectionRoutes");
+const checkinRoutes = require("./routes/checkinRoutes");
+const alertRoutes = require("./routes/alertRoutes");
 
 const app = express();
 
@@ -9,5 +15,10 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.json({ message: "SafeSenior API is running" });
 });
+
+app.use("/api/users", userRoutes);
+app.use("/api/connections", connectionRoutes);
+app.use("/api/checkins", checkinRoutes);
+app.use("/api/alerts", alertRoutes);
 
 module.exports = app;
