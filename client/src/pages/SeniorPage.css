@@ -1,0 +1,200 @@
+/* Senior Page Styles */
+.senior-page {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.page-header p {
+  margin: 0.5rem 0 0;
+  opacity: 0.9;
+  font-size: 1.1rem;
+}
+
+.page-main {
+  flex: 1;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.senior-section {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.senior-section h2 {
+  color: #667eea;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.sos-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 2px solid #dee2e6;
+  text-align: center;
+}
+
+.sos-header h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.8rem;
+  color: #dc3545;
+}
+
+.sos-header p {
+  margin: 0 0 1.5rem;
+  color: #6c757d;
+}
+
+.sos-button {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 1.5rem 3rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 1rem 0;
+  box-shadow: 0 4px 6px rgba(220, 53, 69, 0.3);
+}
+
+.sos-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(220, 53, 69, 0.4);
+}
+
+.sos-button.active {
+  background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+  box-shadow: 0 4px 6px rgba(40, 167, 69, 0.3);
+}
+
+.sos-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.sos-instructions {
+  margin: 1.5rem 0 0;
+  color: #6c757d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.senior-info {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.senior-info h3 {
+  margin-top: 0;
+  color: #495057;
+}
+
+.senior-info p {
+  margin: 0.5rem 0;
+  font-size: 1.1rem;
+}
+
+.additional-features {
+  margin-top: 2rem;
+}
+
+.additional-features h3 {
+  margin-bottom: 1rem;
+  color: #495057;
+}
+
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.feature-card {
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card h4 {
+  margin-top: 0;
+  color: #667eea;
+}
+
+.feature-card p {
+  color: #6c757d;
+  margin-bottom: 0;
+}
+
+.page-footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: #6c757d;
+  border-top: 1px solid #dee2e6;
+  margin-top: 2rem;
+}
+
+.server-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.status-indicator {
+  color: #28a745;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+  .page-header h1 {
+    font-size: 2rem;
+  }
+  
+  .sos-button {
+    padding: 1.2rem 2rem;
+    font-size: 1.2rem;
+  }
+  
+  .feature-cards {
+    grid-template-columns: 1fr;
+  }
+}
