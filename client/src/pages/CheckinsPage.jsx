@@ -1,10 +1,7 @@
+import DailyCheckinPage from "./DailyCheckinPage";
+
 function CheckinsPage() {
-  return (
-    <div style={{ padding: "30px", fontFamily: "Arial" }}>
-      <h1>Check-ins</h1>
-      <p>This is the Check-ins page.</p>
-    </div>
-  );
+  return <DailyCheckinPage />;
 }
 
 export default CheckinsPage;
