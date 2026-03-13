@@ -1,35 +1,114 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
 
-function App() {
-  const [count, setCount] = useState(0)
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import SeniorPage from "./pages/SeniorPage";
+import CaregiverPage from "./pages/CaregiverPage";
+import AdminPage from "./pages/AdminPage";
+import MedicationsPage from "./pages/MedicationsPage";
+import CheckinsPage from "./pages/CheckinsPage";
+import AlertsPage from "./pages/AlertsPage";
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+function ProtectedRoute({ children, allowedRoles }) {
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!token || !user) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    if (user.role === "Senior") {
+      return <Navigate to="/Senior" replace />;
+    }
+
+    if (user.role === "Caregiver") {
+      return <Navigate to="/Caregiver" replace />;
+    }
+
+    if (user.role === "Admin") {
+      return <Navigate to="/Admin" replace />;
+    }
+
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
 }
 
-export default App
+function App() {
+  const location = useLocation();
+
+  const authRoutes = ["/", "/register"];
+  const hideNavbar = authRoutes.includes(location.pathname);
+
+  return (
+    <div className="app-shell">
+      {!hideNavbar && <Navbar />}
+
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/Senior"
+          element={
+            <ProtectedRoute allowedRoles={["Senior"]}>
+              <SeniorPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/Caregiver"
+          element={
+            <ProtectedRoute allowedRoles={["Caregiver"]}>
+              <CaregiverPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/Admin"
+          element={
+            <ProtectedRoute allowedRoles={["Admin"]}>
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/medications"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
+              <MedicationsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/checkins"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
+              <CheckinsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/alerts"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
+              <AlertsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
+}
+
+export default App;
