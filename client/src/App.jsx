@@ -7,7 +7,9 @@ import ProfilePage from "./pages/ProfilePage";
 import SeniorPage from "./pages/SeniorPage";
 import CaregiverPage from "./pages/CaregiverPage";
 import AdminPage from "./pages/AdminPage";
-import MedicationsPage from "./pages/MedicationsPage";
+import SeniorMedicationsPage from "./pages/SeniorMedicationsPage";
+import CaregiverMedicationsPage from "./pages/CaregiverMedicationsPage";
+
 import CheckinsPage from "./pages/CheckinsPage";
 import AlertsPage from "./pages/AlertsPage";
 
@@ -33,6 +35,7 @@ function App() {
   const location = useLocation();
   const authRoutes = ["/", "/register"];
   const hideNavbar = authRoutes.includes(location.pathname);
+   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   return (
     <div className="app-shell">
@@ -83,7 +86,11 @@ function App() {
           path="/medications"
           element={
             <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
-              <MedicationsPage />
+              {user.role === "Senior" ? (
+                <SeniorMedicationsPage />
+              ) : (
+                <CaregiverMedicationsPage />
+              )}
             </ProtectedRoute>
           }
         />
