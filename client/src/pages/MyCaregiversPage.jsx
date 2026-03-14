@@ -11,7 +11,11 @@ function MyCaregiversPage() {
   const [error, setError] = useState("");
 
   //test senior Dan Smith
-  const seniorId = "69b3558e02fcbff6706a1c31";
+  //const seniorId = "69b3558e02fcbff6706a1c31";
+
+  //get logged in senior
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const seniorId = user._id || user.id;
 
   //load caregivers when the page opens
   useEffect(() => {

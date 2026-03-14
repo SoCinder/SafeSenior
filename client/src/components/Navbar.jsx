@@ -24,7 +24,7 @@ function Navbar() {
             <Link to="/Senior" className="nav-link">Caregivers</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/checkins" className="nav-link">Check-ins</Link>
-            <Link to="/alerts" className="nav-link">Alerts</Link>
+            <Link to="/sos" className="nav-link">SOS</Link>
           </>
         )}
 

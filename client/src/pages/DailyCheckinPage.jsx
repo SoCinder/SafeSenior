@@ -10,6 +10,10 @@ function DailyCheckinPage() {
   //store a message for the user
   const [message, setMessage] = useState("");
 
+   //get logged in senior
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const seniorId = user._id || user.id;
+  
   //handle form submission
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -29,7 +33,7 @@ function DailyCheckinPage() {
         },
         body: JSON.stringify({
           //temporary senior id for testing
-          seniorId: "69b3558e02fcbff6706a1c31",
+          seniorId: seniorId,
           status: status,
           notes: notes,
         }),

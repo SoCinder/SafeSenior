@@ -11,7 +11,11 @@ function AlertsPage() {
   const [error, setError] = useState("");
 
   //test caregiver Angela Underwood
-  const caregiverId = "69b3600a3138d9d1e0de7019";
+  //const caregiverId = "69b3600a3138d9d1e0de7019";
+
+  //get logged in caregiver
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const caregiverId = user._id || user.id;
 
   //load alerts when the page opens
   useEffect(() => {

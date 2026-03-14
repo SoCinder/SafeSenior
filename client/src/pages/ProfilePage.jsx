@@ -44,21 +44,6 @@ export default function ProfilePage() {
       <p><strong>Email:</strong> {user.email}</p>
       <p><strong>Role:</strong> {user.role}</p>
 
-      <button
-        onClick={() => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/"); 
-        }}
-        style={{
-          marginTop: "20px",
-          width: "100%",
-          padding: "10px",
-          cursor: "pointer",
-        }}
-      >
-        Logout
-      </button>
     </div>
   );
 }
