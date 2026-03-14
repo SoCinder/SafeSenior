@@ -46,15 +46,17 @@ function MyCaregiversPage() {
   }, []);
 
   return (
-    <div>
-      <h1>My Caregivers</h1>
+    <div className="page">
+      <div className="header">
+        <h1>My Caregivers</h1>
+      </div>
 
-      {loading && <p>Loading caregivers...</p>}
+      {loading && <p className="message">Loading caregivers...</p>}
 
-      {error && <p>{error}</p>}
+      {error && <p className="message">{error}</p>}
 
       {!loading && !error && connections.length === 0 && (
-        <p>No caregivers found.</p>
+        <p className="message">No caregivers found.</p>
       )}
 
       {!loading &&
@@ -62,12 +64,7 @@ function MyCaregiversPage() {
         connections.map((connection) => (
           <div
             key={connection._id}
-            style={{
-              border: "1px solid white",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "8px",
-            }}
+            className="card"
           >
             <p>
               <strong>Name:</strong> {connection.caregiverId.fullName}

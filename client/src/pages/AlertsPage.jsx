@@ -23,10 +23,7 @@ function AlertsPage() {
         if (response.ok) {
           //only keep alerts for this caregiver
           const filteredAlerts = data.filter((alert) => {
-            return (
-              alert.caregiverId &&
-              alert.caregiverId._id === caregiverId
-            );
+            return alert.caregiverId && alert.caregiverId._id === caregiverId;
           });
 
           setAlerts(filteredAlerts);
@@ -45,29 +42,23 @@ function AlertsPage() {
   }, []);
 
   return (
-    <div>
-      <h1>Notifications / Alerts</h1>
+    <div className="page">
+      <div className="header">
+        <h1>Notifications / Alerts</h1>
+      </div>
 
-      {loading && <p>Loading alerts...</p>}
+      {loading && <p className="message">Loading alerts...</p>}
 
-      {error && <p>{error}</p>}
+      {error && <p className="message">{error}</p>}
 
       {!loading && !error && alerts.length === 0 && (
-        <p>No alerts found.</p>
+        <p className="message">No alerts found.</p>
       )}
 
       {!loading &&
         !error &&
         alerts.map((alert) => (
-          <div
-            key={alert._id}
-            style={{
-              border: "1px solid white",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "8px",
-            }}
-          >
+          <div key={alert._id} className="message">
             <p>
               <strong>Senior:</strong> {alert.seniorId.fullName}
             </p>
