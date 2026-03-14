@@ -1,0 +1,42 @@
+.page {
+  max-width: 900px;
+  margin: 60px auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: Arial;
+  background: white;
+}
+
+.header {
+  margin-bottom: 20px;
+}
+
+.table-box {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background-color: #2d89ef;
+  color: white;
+}
+
+.table th,
+.table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+}
+
+.center {
+  text-align: center;
+}
+
+.btn {
+  padding: 8px 12px;
+  cursor: pointer;
+}
