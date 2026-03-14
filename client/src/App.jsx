@@ -98,7 +98,7 @@ function App() {
         <Route
           path="/checkins"
           element={
-            <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
+            <ProtectedRoute allowedRoles={["Senior"]}>
               <CheckinsPage />
             </ProtectedRoute>
           }

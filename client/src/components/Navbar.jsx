@@ -21,7 +21,7 @@ function Navbar() {
       <div className="navbar-links">
         {role === "Senior" && (
           <>
-            <Link to="/Senior" className="nav-link">Home</Link>
+            <Link to="/Senior" className="nav-link">Caregivers</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/checkins" className="nav-link">Check-ins</Link>
             <Link to="/alerts" className="nav-link">Alerts</Link>
@@ -30,9 +30,8 @@ function Navbar() {
 
         {role === "Caregiver" && (
           <>
-            <Link to="/Caregiver" className="nav-link">Home</Link>
+            <Link to="/Caregiver" className="nav-link">Seniors</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
-            <Link to="/checkins" className="nav-link">Check-ins</Link>
             <Link to="/alerts" className="nav-link">Alerts</Link>
           </>
         )}
