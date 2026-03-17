@@ -76,7 +76,7 @@ function SeniorMedicationsPage() {
               <th>Name</th>
               <th>Dose</th>
               <th>Date</th>
-              <th>Duration</th>
+              <th>End Date</th>
               <th>Instructions</th>
               <th>Reminder Times</th>
               <th>Action</th>
@@ -91,32 +91,38 @@ function SeniorMedicationsPage() {
                 </td>
               </tr>
             ) : (
-              medications.map((medication) =>
-                medication.dailyReminders.map((reminder, index) => (
-                  <tr key={medication._id + index}>
-                    <td>{medication.name}</td>
-                    <td>{medication.dose}</td>
-                    <td>{new Date(medication.date).toLocaleDateString()}</td>
-                    <td>{medication.duration}</td>
-                    <td>{medication.instructions}</td>
-                    <td>
-                      {reminder.time} ({reminder.status})
-                    </td>
-                    <td>
-                      {reminder.status === "taken" ? (
-                        <span>Taken</span>
-                      ) : (
-                        <button
-                          className="btn"
-                          onClick={() => handleTaken(medication._id, index)}
-                        >
-                          Taken
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                )),
-              )
+              medications.map((medication) => (
+                <tr key={medication._id}>
+                  <td>{medication.name}</td>
+                  <td>{medication.dose}</td>
+                  <td>{new Date(medication.date).toLocaleDateString()}</td>
+                  <td>{medication.endDate ? new Date(medication.endDate).toLocaleDateString() : ""}</td>
+                  <td>{medication.instructions}</td>
+                  <td>
+                    {medication.dailyReminders.map((reminder, index) => (
+                      <div key={index}>
+                        {reminder.time} ({reminder.status})
+                      </div>
+                    ))}
+                  </td>
+                  <td>
+                    {medication.dailyReminders.map((reminder, index) => (
+                      <div key={index}>
+                        {reminder.status === "taken" ? (
+                          <span>Taken {reminder.time}</span>
+                        ) : (
+                          <button
+                            className="btn"
+                            onClick={() => handleTaken(medication._id, index)}
+                          >
+                            Taken {reminder.time}
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

@@ -13,7 +13,7 @@ export default function MedicationModal({
     name: "",
     dose: "",
     date: "",
-    duration: "",
+    endDate: "",
     instructions: "",
     dailyReminders: [{ time: "" }],
   });
@@ -26,7 +26,7 @@ export default function MedicationModal({
           name: medication.name || "",
           dose: medication.dose || "",
           date: medication.date ? medication.date.split("T")[0] : "",
-          duration: medication.duration || "",
+          endDate: medication.endDate ? medication.endDate.split("T")[0] : "",
           instructions: medication.instructions || "",
           dailyReminders:
             medication.dailyReminders?.length
@@ -39,7 +39,7 @@ export default function MedicationModal({
           name: "",
           dose: "",
           date: "",
-          duration: "",
+          endDate: "",
           instructions: "",
           dailyReminders: [{ time: "" }],
         });
@@ -130,10 +130,11 @@ export default function MedicationModal({
             required
           />
 
-          <label>Duration</label>
+          <label>End Date</label>
           <input
-            name="duration"
-            value={formData.duration}
+            type="date"
+            name="endDate"
+            value={formData.endDate}
             onChange={change}
             required
           />

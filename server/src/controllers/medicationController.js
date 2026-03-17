@@ -1,5 +1,6 @@
 const Medication = require("../models/Medication");
 const Connection = require("../models/Connection");
+const Alert = require("../models/Alert");
 
 //get all medications
 const getAllMedications = async (req, res) => {
@@ -167,6 +168,17 @@ const confirmMedicationTaken = async (req, res) => {
     reminder.note = req.body.note || "";
 
     await medication.save();
+
+    // Notify the caregiver that the senior has taken the medication
+    await Alert.create({
+      seniorId: medication.seniorId,
+      caregiverId: medication.caregiverId,
+      type: "medication_taken",
+      message: `${medication.name} reminder at ${reminder.time} was taken`,
+      priority: "low",
+      medicationName: medication.name,
+      medicationId: medication._id,
+    });
 
     res.status(200).json(medication);
   } catch (error) {

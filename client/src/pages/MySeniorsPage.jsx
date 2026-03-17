@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 function MySeniorsPage() {
   const [seniorList, setSeniorList] = useState([]);
@@ -14,6 +14,9 @@ function MySeniorsPage() {
 
   useEffect(() => {
     fetchData();
+    // Re-fetch every 30 seconds so new senior check-ins appear automatically
+    const interval = setInterval(fetchData, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   const fetchData = async () => {
@@ -106,6 +109,7 @@ function MySeniorsPage() {
     <div className="page">
       <div className="header">
         <h1>My Seniors</h1>
+        <button onClick={fetchData} style={{ marginTop: "8px" }}>Refresh Check-Ins</button>
       </div>
 
       {loading && <p className="message">Loading...</p>}
@@ -120,60 +124,58 @@ function MySeniorsPage() {
           )}
           {allSeniors.map((senior) => {
             const status = getConnectionStatus(senior._id);
+            const checkinItem = seniorList.find(
+              (item) => item.senior._id === senior._id
+            );
             return (
-              <div key={senior._id} className="card">
-                <p><strong>Name:</strong> {senior.fullName}</p>
-                <p><strong>Email:</strong> {senior.email}</p>
-                <p><strong>Phone:</strong> {senior.phone}</p>
-                <div style={{ marginTop: "8px" }}>
-                  {status === "accepted" && (
-                    <span style={{ color: "green" }}>Connected</span>
-                  )}
-                  {status === "pending" && (
-                    <span style={{ color: "orange" }}>Request Pending</span>
-                  )}
-                  {status === "rejected" && (
-                    <span style={{ color: "red" }}>Request Rejected</span>
-                  )}
-                  {!status && (
-                    <button
-                      onClick={() => handleSendRequest(senior)}
-                      disabled={sending === senior._id}
-                      style={{ padding: "6px 14px", cursor: "pointer" }}
-                    >
-                      {sending === senior._id ? "Sending..." : "Send Request"}
-                    </button>
-                  )}
+              <div key={senior._id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px" }}>
+                {/* Senior info — left */}
+                <div>
+                  <p><strong>Name:</strong> {senior.fullName}</p>
+                  <p><strong>Email:</strong> {senior.email}</p>
+                  <p><strong>Phone:</strong> {senior.phone}</p>
+                  <div style={{ marginTop: "8px" }}>
+                    {status === "accepted" && (
+                      <span style={{ color: "green" }}>Connected</span>
+                    )}
+                    {status === "pending" && (
+                      <span style={{ color: "orange" }}>Request Pending</span>
+                    )}
+                    {status === "rejected" && (
+                      <span style={{ color: "red" }}>Request Rejected</span>
+                    )}
+                    {!status && (
+                      <button
+                        onClick={() => handleSendRequest(senior)}
+                        disabled={sending === senior._id}
+                        style={{ padding: "6px 14px", cursor: "pointer" }}
+                      >
+                        {sending === senior._id ? "Sending..." : "Send Request"}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {/* Latest check-in — right, only for connected seniors */}
+                {checkinItem && (
+                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "16px", minWidth: "200px" }}>
+                    <p><strong>Latest Check-In</strong></p>
+                    {checkinItem.latestCheckin ? (
+                      <>
+                        <p><strong>Status:</strong> {checkinItem.latestCheckin.status}</p>
+                        {checkinItem.latestCheckin.notes && (
+                          <p><strong>Notes:</strong> {checkinItem.latestCheckin.notes}</p>
+                        )}
+                        <p><strong>Submitted:</strong> {new Date(checkinItem.latestCheckin.submittedAt).toLocaleString()}</p>
+                      </>
+                    ) : (
+                      <p style={{ color: "#999" }}>No check-ins yet.</p>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
-
-          {/* Connected seniors with check-in info */}
-          {seniorList.length > 0 && (
-            <>
-              <h2 style={{ marginTop: "30px" }}>Connected Seniors — Latest Check-Ins</h2>
-              {seniorList.map((item) => (
-                <div key={item.connectionId} className="card">
-                  <p><strong>Name:</strong> {item.senior.fullName}</p>
-                  <hr />
-                  <h3>Latest Check-In</h3>
-                  {item.latestCheckin ? (
-                    <div>
-                      <p><strong>Status:</strong> {item.latestCheckin.status}</p>
-                      <p><strong>Notes:</strong> {item.latestCheckin.notes}</p>
-                      <p>
-                        <strong>Submitted At:</strong>{" "}
-                        {new Date(item.latestCheckin.submittedAt).toLocaleString()}
-                      </p>
-                    </div>
-                  ) : (
-                    <p>No check-ins submitted yet.</p>
-                  )}
-                </div>
-              ))}
-            </>
-          )}
         </>
       )}
     </div>

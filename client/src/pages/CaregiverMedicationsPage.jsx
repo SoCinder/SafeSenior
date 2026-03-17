@@ -112,7 +112,7 @@ export default function CaregiverMedicationsPage() {
             name: formData.name,
             dose: formData.dose,
             date: formData.date,
-            duration: formData.duration,
+            endDate: formData.endDate,
             instructions: formData.instructions,
             dailyReminders: formData.dailyReminders,
           }),
@@ -145,7 +145,7 @@ export default function CaregiverMedicationsPage() {
           name: formData.name,
           dose: formData.dose,
           date: formData.date,
-          duration: formData.duration,
+          endDate: formData.endDate,
           instructions: formData.instructions,
           dailyReminders: formData.dailyReminders,
         }),
@@ -189,7 +189,7 @@ export default function CaregiverMedicationsPage() {
               <th>Name</th>
               <th>Dose</th>
               <th>Date</th>
-              <th>Duration</th>
+              <th>End Date</th>
               <th>Instructions</th>
               <th>Reminder Times</th>
               <th>Actions</th>
@@ -210,7 +210,7 @@ export default function CaregiverMedicationsPage() {
                   <td>{med.name}</td>
                   <td>{med.dose}</td>
                   <td>{new Date(med.date).toLocaleDateString()}</td>
-                  <td>{med.duration}</td>
+                  <td>{med.endDate ? new Date(med.endDate).toLocaleDateString() : ""}</td>
                   <td>{med.instructions}</td>
                   <td>
                     {med.dailyReminders.map((r, i) => (

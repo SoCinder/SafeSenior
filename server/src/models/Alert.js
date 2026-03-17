@@ -16,7 +16,7 @@ const alertSchema = new mongoose.Schema(
 
     type: {
         type: String,
-        enum: ["missed_checkin", "missed_medication", "sos"],
+        enum: ["missed_checkin", "missed_medication", "sos", "medication_taken"],
         required: true
     },
 
@@ -35,6 +35,25 @@ const alertSchema = new mongoose.Schema(
     isRead: {
         type: Boolean,
         default: false
+    },
+
+    // the exact date/time the medication reminder was missed
+    missedAt: {
+        type: Date,
+        default: null
+    },
+
+    // name of the medication that was missed (for missed_medication alerts)
+    medicationName: {
+        type: String,
+        default: null
+    },
+
+    // reference to the medication so the current name can always be fetched
+    medicationId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Medication",
+        default: null
     }
 },
 {

@@ -29,8 +29,8 @@ const medicationSchema = new mongoose.Schema(
       required: true,
     },
 
-    duration: {
-      type: String,
+    endDate: {
+      type: Date,
       required: true,
     },
 
