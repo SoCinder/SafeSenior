@@ -81,13 +81,12 @@ const createMedication = async (req, res) => {
       seniorId: seniorId,
       caregiverId: caregiverId,
       status: "accepted",
-      "permissions.manageMedications": true,
     });
 
     if (!connection) {
       return res.status(403).json({
         message:
-          "Caregiver does not have permission to manage this senior's medications",
+          "No accepted connection found between this caregiver and senior",
       });
     }
 
@@ -113,12 +112,11 @@ const updateMedication = async (req, res) => {
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
       status: "accepted",
-      "permissions.manageMedications": true,
     });
 
     if (!connection) {
       return res.status(403).json({
-        message: "Caregiver does not have permission to update this medication",
+        message: "No accepted connection found between this caregiver and senior",
       });
     }
 
@@ -189,12 +187,11 @@ const deleteMedication = async (req, res) => {
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
       status: "accepted",
-      "permissions.manageMedications": true,
     });
 
     if (!connection) {
       return res.status(403).json({
-        message: "Caregiver does not have permission to delete this medication",
+        message: "No accepted connection found between this caregiver and senior",
       });
     }
 
