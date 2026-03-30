@@ -61,6 +61,9 @@ export default function CaregiverMedicationsPage() {
           );
         });
 
+        console.log("Fetched connections:", data);
+        console.log("Filtered connections:", myConnections);
+
         setConnections(myConnections);
       } else {
         setError("Failed to load seniors");

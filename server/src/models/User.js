@@ -45,6 +45,11 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+
+    isActive: { 
+      type: Boolean, 
+      default: true 
+    },
   },
   {
     //automatically add createdAt and updatedAt fields
