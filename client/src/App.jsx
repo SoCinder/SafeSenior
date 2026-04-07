@@ -3,13 +3,13 @@ import Navbar from "./components/Navbar";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import ProfilePage from "./pages/ProfilePage"; 
+import ProfilePage from "./pages/ProfilePage";
+import EditProfilePage from "./pages/EditProfilePage";
 import SeniorPage from "./pages/SeniorPage";
 import CaregiverPage from "./pages/CaregiverPage";
 import AdminPage from "./pages/AdminPage";
 import SeniorMedicationsPage from "./pages/SeniorMedicationsPage";
 import CaregiverMedicationsPage from "./pages/CaregiverMedicationsPage";
-
 import CheckinsPage from "./pages/CheckinsPage";
 import AlertsPage from "./pages/AlertsPage";
 
@@ -35,7 +35,7 @@ function App() {
   const location = useLocation();
   const authRoutes = ["/", "/register"];
   const hideNavbar = authRoutes.includes(location.pathname);
-   const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   return (
     <div className="app-shell">
@@ -45,12 +45,20 @@ function App() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* ProfilePage available to all logged-in users */}
         <Route
           path="/profile"
           element={
             <ProtectedRoute allowedRoles={["Senior", "Caregiver", "Admin"]}>
               <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile/edit"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver", "Admin"]}>
+              <EditProfilePage />
             </ProtectedRoute>
           }
         />

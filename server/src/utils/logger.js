@@ -6,7 +6,7 @@ const createLog = async (action, userId, details, performedBy = null) => {
       action,
       userId,
       details,
-      performedBy,        // who performed the action (Admin ID or null)
+      performedBy,        
       timestamp: new Date()
     });
 
