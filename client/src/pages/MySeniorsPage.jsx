@@ -17,9 +17,9 @@ function MySeniorsPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const connectionsResponse = await fetch("http://localhost:5000/api/connections");
+        const connectionsResponse = await fetch("http://localhost:5001/api/connections");
         const connectionsData = await connectionsResponse.json();
-        const checkinsResponse = await fetch("http://localhost:5000/api/checkins");
+        const checkinsResponse = await fetch("http://localhost:5001/api/checkins");
         const checkinsData = await checkinsResponse.json();
 
         //make sure both requests worked

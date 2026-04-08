@@ -22,7 +22,7 @@ function DailyCheckinPage() {
 
     try {
       //send the check-in data to the backend
-      const response = await fetch("http://localhost:5000/api/checkins", {
+      const response = await fetch("http://localhost:5001/api/checkins", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

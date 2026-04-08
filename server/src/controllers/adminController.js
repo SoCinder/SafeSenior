@@ -2,7 +2,6 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const Log = require("../models/Log");
 
-
 // Get all users (for User Management page)
 const getAllUsers = async (req, res) => {
   try {
@@ -182,7 +181,7 @@ const getSystemMonitoring = async (req, res) => {
       },
       nodeVersion: process.version,
       platform: process.platform,
-      activeConnections: "N/A", // Can be improved later
+      activeConnections: "N/A", 
       lastRestart: new Date(Date.now() - uptime * 1000).toLocaleString()
     };
 
@@ -199,11 +198,127 @@ const getSystemMonitoring = async (req, res) => {
   }
 };
 
+// src/controllers/adminController.js
+
+const Connection = require("../models/Connection");   // Make sure this is imported
+
+// ====================== ASSIGN SENIOR TO CAREGIVER ======================
+const assignSeniorToCaregiver = async (req, res) => {
+  try {
+    const { seniorId, caregiverId } = req.body;
+
+    if (!seniorId || !caregiverId) {
+      return res.status(400).json({ success: false, message: "Senior ID and Caregiver ID are required" });
+    }
+
+    // Check if users exist and have correct roles
+    const senior = await User.findById(seniorId);
+    const caregiver = await User.findById(caregiverId);
+
+    if (!senior || senior.role !== "Senior") {
+      return res.status(400).json({ success: false, message: "Invalid Senior ID" });
+    }
+    if (!caregiver || caregiver.role !== "Caregiver") {
+      return res.status(400).json({ success: false, message: "Invalid Caregiver ID" });
+    }
+
+    // Check if connection already exists
+    const existingConnection = await Connection.findOne({ seniorId, caregiverId });
+    if (existingConnection) {
+      return res.status(400).json({ success: false, message: "Connection already exists" });
+    }
+
+    // Create new connection (Admin is forcing acceptance)
+    const newConnection = new Connection({
+      seniorId,
+      caregiverId,
+      status: "accepted",           // Admin directly approves
+      requestedBy: "admin",         // Mark as created by admin
+      permissions: {
+        receiveAlerts: true,
+        viewProfile: true,
+        viewMedications: true,
+        manageMedications: true     // Admin gives full permission
+      }
+    });
+
+    await newConnection.save();
+
+    res.json({ 
+      success: true, 
+      message: "Senior successfully assigned to Caregiver",
+      connection: newConnection 
+    });
+
+  } catch (error) {
+    console.error("ASSIGN SENIOR ERROR:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: "Server error while assigning connection",
+      error: error.message 
+    });
+  }
+};
+
+// ====================== REMOVE CONNECTION ======================
+const removeSeniorFromCaregiver = async (req, res) => {
+  try {
+    const { seniorId, caregiverId } = req.body;
+
+    const result = await Connection.findOneAndDelete({ seniorId, caregiverId });
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: "Connection not found" });
+    }
+
+    res.json({ 
+      success: true, 
+      message: "Connection removed successfully" 
+    });
+
+  } catch (error) {
+    console.error("REMOVE CONNECTION ERROR:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: "Server error while removing connection" 
+    });
+  }
+};
+
+// Add this function at the bottom
+const getConnections = async (req, res) => {
+  try {
+    const connections = await Connection.find({ status: "accepted" })
+      .populate("seniorId", "fullName email")
+      .populate("caregiverId", "fullName email")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      connections: connections.map(conn => ({
+        seniorId: conn.seniorId._id,
+        seniorName: conn.seniorId.fullName,
+        seniorEmail: conn.seniorId.email,
+        caregiverId: conn.caregiverId._id,
+        caregiverName: conn.caregiverId.fullName,
+        caregiverEmail: conn.caregiverId.email,
+        createdAt: conn.createdAt
+      }))
+    });
+  } catch (error) {
+    console.error("GET CONNECTIONS ERROR:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
 module.exports = {
   getAllUsers,
   updateUser,
   resetUserPassword,
   getStats,
   getLogs,
-  getSystemMonitoring
+  getSystemMonitoring,
+  assignSeniorToCaregiver,
+  removeSeniorFromCaregiver,
+  getConnections
 };

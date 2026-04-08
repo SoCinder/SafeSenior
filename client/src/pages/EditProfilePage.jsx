@@ -18,7 +18,7 @@ export default function EditProfilePage() {
 
       try {
         const parsedUser = JSON.parse(storedUser);
-        const res = await fetch(`http://localhost:5000/api/users/${parsedUser.id}`, {
+        const res = await fetch(`http://localhost:5001/api/users/${parsedUser.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
@@ -46,7 +46,7 @@ export default function EditProfilePage() {
   const handleSave = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:5000/api/users/${user._id}`, {
+      const res = await fetch(`http://localhost:5001/api/users/${user._id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
