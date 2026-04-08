@@ -21,15 +21,16 @@ function DailyCheckinPage() {
     }
 
     try {
+      const token = localStorage.getItem("token");
+
       //send the check-in data to the backend
       const response = await fetch("http://localhost:5000/api/checkins", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          //temporary senior id for testing
-          seniorId: "69b3558e02fcbff6706a1c31",
           status: status,
           notes: notes,
         }),

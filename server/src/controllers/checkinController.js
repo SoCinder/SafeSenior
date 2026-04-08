@@ -28,10 +28,16 @@ const getCheckinById = async (req, res) => {
 //function to add a new check-in
 const createCheckin = async (req, res) => {
   try {
-    const newCheckin = new Checkin(req.body);
-    const savedCheckin = await newCheckin.save();
+    const newCheckin = new Checkin({
+      seniorId: req.user._id,
+      status: req.body.status,
+      notes: req.body.notes,
+    });
 
-    res.status(201).json(savedCheckin);
+    const savedCheckin = await newCheckin.save();
+    const populatedCheckin = await Checkin.findById(savedCheckin._id).populate("seniorId");
+
+    res.status(201).json(populatedCheckin);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

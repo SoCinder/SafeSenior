@@ -168,7 +168,9 @@ export default function AdminPage() {
         },
         body: JSON.stringify({
           seniorId: selectedSenior,
-          caregiverId: selectedCaregiver
+          caregiverId: selectedCaregiver,
+          requestedBy: "admin",
+          status: "accepted"
         }),
       });
 

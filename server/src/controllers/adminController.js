@@ -224,8 +224,25 @@ const assignSeniorToCaregiver = async (req, res) => {
 
     // Check if connection already exists
     const existingConnection = await Connection.findOne({ seniorId, caregiverId });
+
+    // If it already exists, update it instead of blocking the assignment
     if (existingConnection) {
-      return res.status(400).json({ success: false, message: "Connection already exists" });
+      existingConnection.status = "accepted";           // Make sure existing connection becomes accepted
+      existingConnection.requestedBy = "admin";         // Mark as created/approved by admin
+      existingConnection.permissions = {
+        receiveAlerts: true,
+        viewProfile: true,
+        viewMedications: true,
+        manageMedications: true                         // Admin gives full permission
+      };
+
+      await existingConnection.save();
+
+      return res.json({
+        success: true,
+        message: "Existing connection updated to accepted",
+        connection: existingConnection
+      });
     }
 
     // Create new connection (Admin is forcing acceptance)
