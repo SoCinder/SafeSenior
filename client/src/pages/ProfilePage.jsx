@@ -17,7 +17,7 @@ export default function ProfilePage() {
 
       try {
         const parsedUser = JSON.parse(storedUser);
-        const res = await fetch(`http://localhost:5001/api/users/${parsedUser.id}`, {
+        const res = await fetch(`http://localhost:5000/api/users/${parsedUser.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

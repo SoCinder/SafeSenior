@@ -16,7 +16,7 @@ function SeniorMedicationsPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5001/api/medications/senior/${userId}`,
+        `http://localhost:5000/api/medications/senior/${userId}`,
       );
 
       const data = await response.json();
@@ -38,7 +38,7 @@ function SeniorMedicationsPage() {
   const handleTaken = async (medicationId, reminderIndex) => {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
+        `http://localhost:5000/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
         {
           method: "PUT",
           headers: {

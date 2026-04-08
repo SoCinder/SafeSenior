@@ -21,7 +21,7 @@ export default function CaregiverMedicationsPage() {
   // fetch medications created by caregiver
   const fetchMedications = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/medications");
+      const response = await fetch("http://localhost:5000/api/medications");
       const data = await response.json();
 
       if (response.ok) {
@@ -47,7 +47,7 @@ export default function CaregiverMedicationsPage() {
   // fetch caregiver connections to get connected seniors
   const fetchConnections = async () => {
     try {
-      const response = await fetch("http://localhost:5001/api/connections");
+      const response = await fetch("http://localhost:5000/api/connections");
       const data = await response.json();
 
       if (response.ok) {
@@ -80,7 +80,7 @@ export default function CaregiverMedicationsPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5001/api/medications/${id}`,
+        `http://localhost:5000/api/medications/${id}`,
         { method: "DELETE" },
       );
 
@@ -97,7 +97,7 @@ export default function CaregiverMedicationsPage() {
   // create new medication
   const handleSubmit = async (formData) => {
     try {
-      const response = await fetch("http://localhost:5001/api/medications", {
+      const response = await fetch("http://localhost:5000/api/medications", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
