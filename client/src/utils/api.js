@@ -43,6 +43,19 @@ export default async function api(path, { method = "GET", body, headers = {}, ..
     return { ok: false, status: 401, data: { message: "Unauthorized" } };
   }
 
+  if (res.status === 403) {
+    // peek at body to check if account was deactivated
+    let body = null;
+    try { body = await res.clone().json(); } catch (e) { /* ignore */ }
+    if (body?.message?.toLowerCase().includes("deactivated")) {
+      authToken = null;
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/account-inactive";
+      return { ok: false, status: 403, data: body };
+    }
+  }
+
   let data = null;
   try {
     data = await res.json();

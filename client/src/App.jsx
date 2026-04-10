@@ -7,14 +7,15 @@ import LandingPage from "./pages/LandingPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
-import SeniorPage from "./pages/SeniorPage";
-import CaregiverPage from "./pages/CaregiverPage";
+import MyCaregiversPage from "./pages/MyCaregiversPage";
+import MySeniorsPage from "./pages/MySeniorsPage";
 import AdminPage from "./pages/AdminPage";
 import SeniorMedicationsPage from "./pages/SeniorMedicationsPage";
 import CaregiverMedicationsPage from "./pages/CaregiverMedicationsPage";
 import SOSPage from "./pages/SOSPage";
-import CheckinsPage from "./pages/CheckinsPage";
+import DailyCheckinPage from "./pages/DailyCheckinPage";
 import AlertsPage from "./pages/AlertsPage";
+import AccountInactivePage from "./pages/AccountInactivePage";
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, token } = useAuth();
@@ -35,7 +36,7 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 function App() {
   const location = useLocation();
-  const authRoutes = ["/login", "/register"];
+  const authRoutes = ["/login", "/register", "/account-inactive"];
   const hideNavbar = authRoutes.includes(location.pathname);
   const { user } = useAuth();
 
@@ -47,6 +48,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/account-inactive" element={<AccountInactivePage />} />
 
         <Route
           path="/profile"
@@ -70,7 +72,7 @@ function App() {
           path="/Senior"
           element={
             <ProtectedRoute allowedRoles={["Senior"]}>
-              <SeniorPage />
+              <MyCaregiversPage />
             </ProtectedRoute>
           }
         />
@@ -79,7 +81,7 @@ function App() {
           path="/Caregiver"
           element={
             <ProtectedRoute allowedRoles={["Caregiver"]}>
-              <CaregiverPage />
+              <MySeniorsPage />
             </ProtectedRoute>
           }
         />
@@ -110,7 +112,7 @@ function App() {
           path="/checkins"
           element={
             <ProtectedRoute allowedRoles={["Senior"]}>
-              <CheckinsPage />
+              <DailyCheckinPage />
             </ProtectedRoute>
           }
         />

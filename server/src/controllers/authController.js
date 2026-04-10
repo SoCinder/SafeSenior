@@ -85,6 +85,10 @@ const loginUser = async (req, res) => {
             return res.status(401).json({ message: "Invalid credentials" });
         }
 
+        if (!user.isActive) {
+            return res.status(403).json({ message: "Your account has been deactivated. Please contact an administrator." });
+        }
+
         res.status(200).json({
             message: "Login successful",
             token: generateToken(user._id),
@@ -93,6 +97,7 @@ const loginUser = async (req, res) => {
                 fullName: user.fullName,
                 email: user.email,
                 role: user.role,
+                isActive: user.isActive,
             },
         });
 

@@ -25,12 +25,16 @@ export default function LoginPage() {
         e.preventDefault();
 
         try {
-            const { ok, data } = await api("/api/auth/login", {
+            const { ok, status, data } = await api("/api/auth/login", {
                 method: "POST",
                 body: { email, password },
             });
 
             if (!ok) {
+                if (status === 403) {
+                    navigate("/account-inactive");
+                    return;
+                }
                 setMessage(data?.message || "Login failed");
                 return;
             }
