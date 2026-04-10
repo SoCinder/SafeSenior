@@ -23,6 +23,7 @@ function Navbar() {
         {role === "Senior" && (
           <>
             <Link to="/Senior" className="nav-link">Senior Dashboard</Link>
+            <Link to="/link-users" className="nav-link">Connect</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/checkins" className="nav-link">Check-ins</Link>
             <Link to="/sos" className="nav-link">SOS</Link>
@@ -32,6 +33,7 @@ function Navbar() {
         {role === "Caregiver" && (
           <>
             <Link to="/Caregiver" className="nav-link">Caregiver Dashboard</Link>
+            <Link to="/link-users" className="nav-link">Connect</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/alerts" className="nav-link">Alerts</Link>
           </>
