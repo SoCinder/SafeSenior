@@ -1,7 +1,8 @@
 // src/pages/AdminPage.jsx
 import { useEffect, useState } from "react";
 import "./AdminPage.css";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -30,8 +31,23 @@ export default function AdminPage() {
     type: "success"
   });
 
-  const token = localStorage.getItem("token");
-  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  // View/Edit Profile Modal State
+  const [editingUser, setEditingUser] = useState(null);
+  const [editForm, setEditForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    emergencyContactName: "",
+    emergencyContactPhone: "",
+    role: "",
+    isActive: true,
+  });
+
+  // Create Admin State
+  const [showCreateAdmin, setShowCreateAdmin] = useState(false);
+  const [newAdmin, setNewAdmin] = useState({ fullName: "", email: "", password: "" });
+
+  const { user: currentUser } = useAuth();
 
   const showPopup = (title, message, type = "success") => {
     setPopup({ show: true, title, message, type });
@@ -47,7 +63,6 @@ export default function AdminPage() {
   const fetchAdminData = async () => {
     try {
       setLoading(true);
-      const headers = { Authorization: `Bearer ${token}` };
 
       const params = new URLSearchParams();
       if (searchTerm) params.append("search", searchTerm);
@@ -56,39 +71,36 @@ export default function AdminPage() {
       const queryString = params.toString() ? `?${params.toString()}` : "";
 
       let requests = [
-        fetch(`${API_BASE_URL}/api/admin/stats`, { headers }),
-        fetch(`${API_BASE_URL}/api/admin/users`, { headers }),
-        fetch(`${API_BASE_URL}/api/admin/logs${queryString}`, { headers })
+        api("/api/admin/stats"),
+        api("/api/admin/users"),
+        api(`/api/admin/logs${queryString}`)
       ];
 
       if (activeTab === "monitoring") {
-        requests.push(fetch(`${API_BASE_URL}/api/admin/monitoring`, { headers }));
+        requests.push(api("/api/admin/monitoring"));
       }
 
-      const responses = await Promise.all(requests);
-      const [statsData, usersData, logsData, monitoringData] = await Promise.all(
-        responses.map(res => res.json())
-      );
+      const results = await Promise.all(requests);
+      const [statsResult, usersResult, logsResult, monitoringResult] = results;
 
-      setStats(statsData.stats || {});
-      setUsers(usersData.users || []);
-      setLogs(logsData.logs || []);
+      setStats(statsResult.data?.stats || {});
+      setUsers(usersResult.data?.users || []);
+      setLogs(logsResult.data?.logs || []);
 
-      if (activeTab === "monitoring" && monitoringData) {
-        setMonitoring(monitoringData.health || null);
+      if (activeTab === "monitoring" && monitoringResult) {
+        setMonitoring(monitoringResult.data?.health || null);
       }
 
       if (activeTab === "connections") {
-  const allUsers = usersData.users || [];
+  const allUsers = usersResult.data?.users || [];
   setSeniors(allUsers.filter(u => u.role === "Senior"));
   setCaregivers(allUsers.filter(u => u.role === "Caregiver"));
 
   // Fetch from Connection model
   try {
-    const connRes = await fetch(`${API_BASE_URL}/api/admin/connections`, { headers });
-    if (connRes.ok) {
-      const connData = await connRes.json();
-      setConnections(connData.connections || []);
+    const connResult = await api("/api/admin/connections");
+    if (connResult.ok) {
+      setConnections(connResult.data?.connections || []);
     }
   } catch (e) {
     console.error("Failed to load connections", e);
@@ -105,23 +117,102 @@ export default function AdminPage() {
   };
 
   // ====================== USER MANAGEMENT FUNCTIONS ======================
+  const openEditModal = (user) => {
+    setEditingUser(user);
+    setEditForm({
+      fullName: user.fullName || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      emergencyContactName: user.emergencyContactName || "",
+      emergencyContactPhone: user.emergencyContactPhone || "",
+      role: user.role || "Senior",
+      isActive: user.isActive !== false,
+    });
+  };
+
+  const closeEditModal = () => {
+    setEditingUser(null);
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      const res = await api(`/api/admin/users/${editingUser._id}`, {
+        method: "PATCH",
+        body: editForm,
+      });
+
+      if (res.ok) {
+        showPopup("Success", "User profile updated successfully!", "success");
+        closeEditModal();
+        fetchAdminData();
+      } else {
+        showPopup("Error", res.data?.message || "Failed to update user", "error");
+      }
+    } catch (error) {
+      showPopup("Error", "Failed to update user. Check your connection.", "error");
+    }
+  };
+
+  const handleDeleteUser = async (userId, fullName) => {
+    if (!window.confirm(`Are you sure you want to permanently delete ${fullName}? This cannot be undone.`)) return;
+
+    try {
+      const res = await api(`/api/admin/users/${userId}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        showPopup("Success", `${fullName} has been deleted.`, "success");
+        fetchAdminData();
+      } else {
+        showPopup("Error", res.data?.message || "Failed to delete user", "error");
+      }
+    } catch (error) {
+      showPopup("Error", "Network error while deleting user.", "error");
+    }
+  };
+
+  const handleCreateAdmin = async () => {
+    if (!newAdmin.fullName || !newAdmin.email || !newAdmin.password) {
+      showPopup("Error", "Please fill in all fields.", "error");
+      return;
+    }
+    if (newAdmin.password.length < 6) {
+      showPopup("Error", "Password must be at least 6 characters.", "error");
+      return;
+    }
+
+    try {
+      const res = await api("/api/admin/create-admin", {
+        method: "POST",
+        body: newAdmin,
+      });
+
+      if (res.ok) {
+        showPopup("Success", `Admin account for ${newAdmin.fullName} created!`, "success");
+        setNewAdmin({ fullName: "", email: "", password: "" });
+        setShowCreateAdmin(false);
+        fetchAdminData();
+      } else {
+        showPopup("Error", res.data?.message || "Failed to create admin.", "error");
+      }
+    } catch (error) {
+      showPopup("Error", "Network error while creating admin.", "error");
+    }
+  };
+
   const handleUpdateUser = async (userId, updates) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}`, {
+      const res = await api(`/api/admin/users/${userId}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(updates),
+        body: updates,
       });
 
       if (res.ok) {
         showPopup("Success", "User updated successfully!", "success");
         fetchAdminData();
       } else {
-        const data = await res.json();
-        showPopup("Error", data.message || "Failed to update user", "error");
+        showPopup("Error", res.data?.message || "Failed to update user", "error");
       }
     } catch (error) {
       showPopup("Error", "Failed to update user. Check your connection.", "error");
@@ -132,21 +223,18 @@ export default function AdminPage() {
     if (!window.confirm(`Reset password for ${fullName}?`)) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/reset-password`, {
+      const res = await api(`/api/admin/users/${userId}/reset-password`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
       });
-
-      const data = await res.json();
 
       if (res.ok) {
         showPopup(
           "Password Reset Successful",
-          `Temporary Password for ${fullName}:\n\n${data.tempPassword}\n\nPlease copy this password and share it with the user.`,
+          `Temporary Password for ${fullName}:\n\n${res.data.tempPassword}\n\nPlease copy this password and share it with the user.`,
           "success"
         );
       } else {
-        showPopup("Error", data.message || "Failed to reset password", "error");
+        showPopup("Error", res.data?.message || "Failed to reset password", "error");
       }
     } catch (error) {
       showPopup("Error", "Network error. Please try again.", "error");
@@ -161,21 +249,15 @@ export default function AdminPage() {
     }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/assign-senior`, {
+      const res = await api("/api/admin/assign-senior", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+        body: {
           seniorId: selectedSenior,
           caregiverId: selectedCaregiver,
           requestedBy: "admin",
           status: "accepted"
-        }),
+        },
       });
-
-      const data = await res.json();
 
       if (res.ok) {
         showPopup("Success", "Senior successfully assigned to Caregiver!", "success");
@@ -183,7 +265,7 @@ export default function AdminPage() {
         setSelectedCaregiver("");
         fetchAdminData();
       } else {
-        showPopup("Error", data.message || "Failed to assign connection", "error");
+        showPopup("Error", res.data?.message || "Failed to assign connection", "error");
       }
     } catch (error) {
       showPopup("Error", "Network error while assigning connection", "error");
@@ -194,22 +276,16 @@ export default function AdminPage() {
     if (!window.confirm("Are you sure you want to remove this connection?")) return;
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/remove-senior`, {
+      const res = await api("/api/admin/remove-senior", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ seniorId, caregiverId }),
+        body: { seniorId, caregiverId },
       });
-
-      const data = await res.json();
 
       if (res.ok) {
         showPopup("Success", "Connection removed successfully!", "success");
         fetchAdminData();
       } else {
-        showPopup("Error", data.message || "Failed to remove connection", "error");
+        showPopup("Error", res.data?.message || "Failed to remove connection", "error");
       }
     } catch (error) {
       showPopup("Error", "Network error", "error");
@@ -248,7 +324,39 @@ export default function AdminPage() {
       {/* User Management Tab */}
       {activeTab === "users" && (
         <div>
-          <h2 style={{ marginBottom: "20px" }}>User Management</h2>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+            <h2 style={{ margin: 0 }}>User Management</h2>
+            <button
+              onClick={() => setShowCreateAdmin(!showCreateAdmin)}
+              style={{ padding: "10px 20px", background: "#007bff", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "15px" }}
+            >
+              {showCreateAdmin ? "Cancel" : "+ Create Admin Account"}
+            </button>
+          </div>
+
+          {showCreateAdmin && (
+            <div style={{ background: "#f8f9fa", padding: "25px", borderRadius: "8px", marginBottom: "25px" }}>
+              <h3 style={{ marginTop: 0 }}>Create Admin Account</h3>
+              <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", alignItems: "end" }}>
+                <div style={{ flex: 1, minWidth: "180px" }}>
+                  <label>Full Name</label>
+                  <input type="text" value={newAdmin.fullName} onChange={(e) => setNewAdmin({ ...newAdmin, fullName: e.target.value })} style={{ width: "100%", padding: "10px", marginTop: "5px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1, minWidth: "180px" }}>
+                  <label>Email</label>
+                  <input type="email" value={newAdmin.email} onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })} style={{ width: "100%", padding: "10px", marginTop: "5px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1, minWidth: "180px" }}>
+                  <label>Password</label>
+                  <input type="password" value={newAdmin.password} onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })} style={{ width: "100%", padding: "10px", marginTop: "5px", borderRadius: "6px", border: "1px solid #ccc", boxSizing: "border-box" }} />
+                </div>
+                <button onClick={handleCreateAdmin} style={{ padding: "10px 30px", background: "#28a745", color: "white", border: "none", borderRadius: "6px", height: "48px", cursor: "pointer" }}>
+                  Create
+                </button>
+              </div>
+            </div>
+          )}
+
           <table className="admin-table">
             <thead>
               <tr>
@@ -285,12 +393,24 @@ export default function AdminPage() {
                       {user.isActive ? "Active" : "Inactive"}
                     </button>
                   </td>
-                  <td style={{ textAlign: "center" }}>
+                  <td style={{ textAlign: "center", display: "flex", gap: "8px", justifyContent: "center" }}>
+                    <button
+                      onClick={() => openEditModal(user)}
+                      style={{ padding: "8px 16px", background: "#007bff", color: "white", border: "none", borderRadius: "6px", cursor: "pointer" }}
+                    >
+                      View / Edit
+                    </button>
                     <button
                       onClick={() => handleResetPassword(user._id, user.fullName)}
-                      style={{ color: "#007bff", textDecoration: "underline", background: "none", border: "none" }}
+                      style={{ color: "#007bff", textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}
                     >
                       Reset Password
+                    </button>
+                    <button
+                      onClick={() => handleDeleteUser(user._id, user.fullName)}
+                      style={{ padding: "8px 16px", background: "#dc3545", color: "white", border: "none", borderRadius: "6px", cursor: "pointer" }}
+                    >
+                      Delete
                     </button>
                   </td>
                 </tr>
@@ -405,6 +525,74 @@ export default function AdminPage() {
               </tbody>
             </table>
           )}
+        </div>
+      )}
+
+      {/* View / Edit User Profile Modal */}
+      {editingUser && (
+        <div className="admin-modal-overlay" onClick={closeEditModal}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Edit User Profile</h2>
+
+            <label>Full Name</label>
+            <input
+              type="text"
+              value={editForm.fullName}
+              onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })}
+            />
+
+            <label>Email</label>
+            <input
+              type="email"
+              value={editForm.email}
+              onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+            />
+
+            <label>Phone</label>
+            <input
+              type="text"
+              value={editForm.phone}
+              onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+            />
+
+            <label>Emergency Contact Name</label>
+            <input
+              type="text"
+              value={editForm.emergencyContactName}
+              onChange={(e) => setEditForm({ ...editForm, emergencyContactName: e.target.value })}
+            />
+
+            <label>Emergency Contact Phone</label>
+            <input
+              type="text"
+              value={editForm.emergencyContactPhone}
+              onChange={(e) => setEditForm({ ...editForm, emergencyContactPhone: e.target.value })}
+            />
+
+            <label>Role</label>
+            <select
+              value={editForm.role}
+              onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+            >
+              <option value="Senior">Senior</option>
+              <option value="Caregiver">Caregiver</option>
+              <option value="Admin">Admin</option>
+            </select>
+
+            <label>Status</label>
+            <select
+              value={editForm.isActive ? "active" : "inactive"}
+              onChange={(e) => setEditForm({ ...editForm, isActive: e.target.value === "active" })}
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+
+            <div className="admin-modal-actions">
+              <button className="admin-modal-save" onClick={handleSaveProfile}>Save Changes</button>
+              <button className="admin-modal-cancel" onClick={closeEditModal}>Cancel</button>
+            </div>
+          </div>
         </div>
       )}
 

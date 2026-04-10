@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import API_BASE_URL from "../config";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
@@ -8,44 +9,37 @@ export default function LoginPage() {
     const [message, setMessage] = useState("");
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+
+    useEffect(() => {
+      // If navigated from register, autofill credentials
+      if (location?.state) {
+        const { email: e, password: p } = location.state;
+        if (e) setEmail(e);
+        if (p) setPassword(p);
+      }
+    }, [location]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
         try {
-            const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            const { ok, data } = await api("/api/auth/login", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    email,
-                    password,
-                }),
+                body: { email, password },
             });
 
-            const data = await res.json();
-
-            if (!res.ok) {
-                setMessage(data.message || "Login failed");
+            if (!ok) {
+                setMessage(data?.message || "Login failed");
                 return;
             }
 
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(data.user));
+            // persist auth via AuthContext
+            login(data.user, data.token);
 
             setMessage("Login successful");
-
-            console.log("User:", data.user);
-            console.log("Token:", data.token);
-
-            if (data.user.role === "Senior") {
-              navigate("/Senior");
-            } else if (data.user.role === "Caregiver"){
-              navigate("/Caregiver");
-            } else if (data.user.role === "Admin"){
-              navigate("/Admin");
-            }
+            navigate("/");
 
         } catch (error) {
             console.error(error);

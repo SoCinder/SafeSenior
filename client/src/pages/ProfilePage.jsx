@@ -1,28 +1,27 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const { user: authUser, token, logout } = useAuth();
 
   useEffect(() => {
     const fetchUser = async () => {
-      const storedUser = localStorage.getItem("user");
-      const token = localStorage.getItem("token");
-
-      if (!storedUser) {
+      if (!authUser) {
         navigate("/");
         return;
       }
 
       try {
-        const parsedUser = JSON.parse(storedUser);
-        const res = await fetch(`${API_BASE_URL}/api/users/${parsedUser.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        setUser(data);
+        const { ok, data } = await api(`/api/users/${authUser.id}`);
+        if (ok) {
+          setUser(data);
+        } else {
+          navigate("/");
+        }
       } catch (error) {
         console.error(error);
         navigate("/");
@@ -33,8 +32,7 @@ export default function ProfilePage() {
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    logout();
     navigate("/");
   };
 
