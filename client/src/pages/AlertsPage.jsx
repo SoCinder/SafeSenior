@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../config";
+import "../pages/AlertsPage.css";
 
 function AlertsPage() {
   //store the list of alerts
@@ -63,7 +64,7 @@ function AlertsPage() {
       {!loading &&
         !error &&
         alerts.map((alert) => (
-          <div key={alert._id} className="message">
+          <div key={alert._id} className="message" data-type={alert.type}>
             <p>
               <strong>Senior:</strong> {alert.seniorId.fullName}
             </p>

@@ -76,7 +76,7 @@ const getMedicationById = async (req, res) => {
 const createMedication = async (req, res) => {
   try {
     const { seniorId, caregiverId } = req.body;
-     // connection check for granted permissions
+    // connection check for granted permissions
     const connection = await Connection.findOne({
       seniorId: seniorId,
       caregiverId: caregiverId,
@@ -108,7 +108,7 @@ const updateMedication = async (req, res) => {
     if (!medication) {
       return res.status(404).json({ message: "Medication not found" });
     }
-     // connection check for granted permissions
+    // connection check for granted permissions
     const connection = await Connection.findOne({
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
@@ -145,7 +145,7 @@ const confirmMedicationTaken = async (req, res) => {
     if (!medication) {
       return res.status(404).json({ message: "Medication not found" });
     }
-     // connection check for granted permissions
+    // connection check for granted permissions
     const connection = await Connection.findOne({
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
@@ -176,6 +176,44 @@ const confirmMedicationTaken = async (req, res) => {
   }
 };
 
+// updates one medication reminder as missed
+const confirmMedicationMissed = async (req, res) => {
+  try {
+    const medication = await Medication.findById(req.params.id);
+
+    if (!medication) {
+      return res.status(404).json({ message: "Medication not found" });
+    }
+
+    const connection = await Connection.findOne({
+      seniorId: medication.seniorId,
+      caregiverId: medication.caregiverId,
+      status: "accepted",
+      "permissions.viewMedications": true,
+    });
+
+    if (!connection) {
+      return res.status(403).json({
+        message: "Senior does not have permission to access this medication",
+      });
+    }
+
+    const reminder = medication.dailyReminders[req.params.reminderIndex];
+
+    if (!reminder) {
+      return res.status(404).json({ message: "Reminder not found" });
+    }
+
+    reminder.status = "missed";
+
+    await medication.save();
+
+    res.status(200).json(medication);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 // delete medication
 const deleteMedication = async (req, res) => {
   try {
@@ -184,7 +222,7 @@ const deleteMedication = async (req, res) => {
     if (!medication) {
       return res.status(404).json({ message: "Medication not found" });
     }
-     // connection check for granted permissions
+    // connection check for granted permissions
     const connection = await Connection.findOne({
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
@@ -213,5 +251,6 @@ module.exports = {
   createMedication,
   updateMedication,
   confirmMedicationTaken,
+  confirmMedicationMissed,
   deleteMedication,
 };

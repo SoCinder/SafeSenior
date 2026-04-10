@@ -1,4 +1,5 @@
 import { useState } from "react";
+import API_BASE_URL from "../config";
 
 function SOSPage() {
   const [message, setMessage] = useState("");
@@ -10,7 +11,7 @@ function SOSPage() {
     try {
       // get all connections
       const connectionsResponse = await fetch(
-        "http://localhost:5000/api/connections",
+        `${API_BASE_URL}/api/connections`,
       );
       const connectionsData = await connectionsResponse.json();
 
@@ -37,7 +38,7 @@ function SOSPage() {
 
       // send one alert to each caregiver
       for (const connection of myCaregivers) {
-        await fetch("http://localhost:5000/api/alerts", {
+        await fetch(`${API_BASE_URL}/api/alerts`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
