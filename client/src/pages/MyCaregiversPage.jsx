@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_BASE_URL from "../config";
 
 function MyCaregiversPage() {
   //store the list of connections
@@ -16,7 +17,7 @@ function MyCaregiversPage() {
       try {
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:5000/api/connections/my-caregivers", {
+        const response = await fetch(`${API_BASE_URL}/api/connections/my-caregivers`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

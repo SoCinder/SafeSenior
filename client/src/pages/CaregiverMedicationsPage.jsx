@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import MedicationModal from "../components/MedicationModal";
 import "../pages/CaregiverMedicationsPage.css";
+import API_BASE_URL from "../config";
 
 export default function CaregiverMedicationsPage() {
   const [medications, setMedications] = useState([]);
@@ -21,7 +22,7 @@ export default function CaregiverMedicationsPage() {
   // fetch medications created by caregiver
   const fetchMedications = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/medications");
+      const response = await fetch(`${API_BASE_URL}/api/medications`);
       const data = await response.json();
 
       if (response.ok) {
@@ -47,7 +48,7 @@ export default function CaregiverMedicationsPage() {
   // fetch caregiver connections to get connected seniors
   const fetchConnections = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/connections");
+      const response = await fetch(`${API_BASE_URL}/api/connections`);
       const data = await response.json();
 
       if (response.ok) {
@@ -80,7 +81,7 @@ export default function CaregiverMedicationsPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/medications/${id}`,
+        `${API_BASE_URL}/api/medications/${id}`,
         { method: "DELETE" },
       );
 
@@ -97,7 +98,7 @@ export default function CaregiverMedicationsPage() {
   // create new medication
   const handleSubmit = async (formData) => {
     try {
-      const response = await fetch("http://localhost:5000/api/medications", {
+      const response = await fetch(`${API_BASE_URL}/api/medications`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

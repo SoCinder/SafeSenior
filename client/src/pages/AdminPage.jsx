@@ -1,6 +1,7 @@
 // src/pages/AdminPage.jsx
 import { useEffect, useState } from "react";
 import "./AdminPage.css";
+import API_BASE_URL from "../config";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -55,13 +56,13 @@ export default function AdminPage() {
       const queryString = params.toString() ? `?${params.toString()}` : "";
 
       let requests = [
-        fetch("http://localhost:5000/api/admin/stats", { headers }),
-        fetch("http://localhost:5000/api/admin/users", { headers }),
-        fetch(`http://localhost:5000/api/admin/logs${queryString}`, { headers })
+        fetch(`${API_BASE_URL}/api/admin/stats`, { headers }),
+        fetch(`${API_BASE_URL}/api/admin/users`, { headers }),
+        fetch(`${API_BASE_URL}/api/admin/logs${queryString}`, { headers })
       ];
 
       if (activeTab === "monitoring") {
-        requests.push(fetch("http://localhost:5000/api/admin/monitoring", { headers }));
+        requests.push(fetch(`${API_BASE_URL}/api/admin/monitoring`, { headers }));
       }
 
       const responses = await Promise.all(requests);
@@ -84,7 +85,7 @@ export default function AdminPage() {
 
   // Fetch from Connection model
   try {
-    const connRes = await fetch("http://localhost:5000/api/admin/connections", { headers });
+    const connRes = await fetch(`${API_BASE_URL}/api/admin/connections`, { headers });
     if (connRes.ok) {
       const connData = await connRes.json();
       setConnections(connData.connections || []);
@@ -106,7 +107,7 @@ export default function AdminPage() {
   // ====================== USER MANAGEMENT FUNCTIONS ======================
   const handleUpdateUser = async (userId, updates) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/users/${userId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -131,7 +132,7 @@ export default function AdminPage() {
     if (!window.confirm(`Reset password for ${fullName}?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/users/${userId}/reset-password`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/reset-password`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -160,7 +161,7 @@ export default function AdminPage() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/admin/assign-senior", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/assign-senior`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -193,7 +194,7 @@ export default function AdminPage() {
     if (!window.confirm("Are you sure you want to remove this connection?")) return;
 
     try {
-      const res = await fetch("http://localhost:5000/api/admin/remove-senior", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/remove-senior`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_BASE_URL from "../config";
 
 function AlertsPage() {
   //store the list of alerts
@@ -17,7 +18,7 @@ function AlertsPage() {
   useEffect(() => {
     const fetchAlerts = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/alerts");
+        const response = await fetch(`${API_BASE_URL}/api/alerts`);
         const data = await response.json();
 
         if (response.ok) {

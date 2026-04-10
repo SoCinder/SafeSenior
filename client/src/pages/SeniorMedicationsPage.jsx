@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../pages/SeniorMedicationsPage.css";
+import API_BASE_URL from "../config";
 
 function SeniorMedicationsPage() {
   const [medications, setMedications] = useState([]);
@@ -16,7 +17,7 @@ function SeniorMedicationsPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/medications/senior/${userId}`,
+        `${API_BASE_URL}/api/medications/senior/${userId}`,
       );
 
       const data = await response.json();
@@ -38,7 +39,7 @@ function SeniorMedicationsPage() {
   const handleTaken = async (medicationId, reminderIndex) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
+        `${API_BASE_URL}/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
         {
           method: "PUT",
           headers: {

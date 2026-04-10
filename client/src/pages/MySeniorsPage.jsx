@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_BASE_URL from "../config";
 
 function MySeniorsPage() {
   //store the list of seniors with their latest checkin
@@ -16,13 +17,13 @@ function MySeniorsPage() {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("token");
-        const connectionsResponse = await fetch("http://localhost:5000/api/connections/my-seniors",{
+        const connectionsResponse = await fetch(`${API_BASE_URL}/api/connections/my-seniors`,{
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
         const connectionsData = await connectionsResponse.json();
-        const checkinsResponse = await fetch("http://localhost:5000/api/checkins",{
+        const checkinsResponse = await fetch(`${API_BASE_URL}/api/checkins`,{
           headers: {
             Authorization: `Bearer ${token}`,
           },

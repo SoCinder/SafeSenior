@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../config";
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
@@ -17,7 +18,7 @@ export default function ProfilePage() {
 
       try {
         const parsedUser = JSON.parse(storedUser);
-        const res = await fetch(`http://localhost:5000/api/users/${parsedUser.id}`, {
+        const res = await fetch(`${API_BASE_URL}/api/users/${parsedUser.id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

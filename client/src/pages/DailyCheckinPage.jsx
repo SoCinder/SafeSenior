@@ -1,4 +1,5 @@
 import { useState } from "react";
+import API_BASE_URL from "../config";
 
 function DailyCheckinPage() {
   //store the selected check-in status
@@ -24,7 +25,7 @@ function DailyCheckinPage() {
       const token = localStorage.getItem("token");
 
       //send the check-in data to the backend
-      const response = await fetch("http://localhost:5000/api/checkins", {
+      const response = await fetch(`${API_BASE_URL}/api/checkins`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
