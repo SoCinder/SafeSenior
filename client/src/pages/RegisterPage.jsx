@@ -13,6 +13,7 @@ export default function RegisterPage() {
     emergencyContactPhone: "",
   });
 
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
@@ -29,6 +30,12 @@ export default function RegisterPage() {
     e.preventDefault();
     setMessage("");
     setIsError(false);
+
+    if (formData.password !== confirmPassword) {
+      setIsError(true);
+      setMessage("Passwords do not match.");
+      return;
+    }
 
     try {
       const { ok, data } = await api("/api/auth/register", {
@@ -114,6 +121,18 @@ export default function RegisterPage() {
               name="password"
               value={formData.password}
               onChange={handleChange}
+              required
+              minLength={6}
+              style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
+            />
+          </div>
+
+          <div style={{ marginBottom: "12px" }}>
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               required
               minLength={6}
               style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
