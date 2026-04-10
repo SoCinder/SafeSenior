@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 function MySeniorsPage() {
   //store the list of seniors with their latest checkin
@@ -90,6 +91,7 @@ function MySeniorsPage() {
             className="card"
           >
             <p>
+              <UserAvatar userId={item.senior._id} fullName={item.senior.fullName} size={36} style={{ marginRight: 8 }} />
               <strong>Name:</strong> {item.senior.fullName}
             </p>
 

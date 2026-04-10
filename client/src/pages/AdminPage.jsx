@@ -2,13 +2,17 @@
 import { useEffect, useState } from "react";
 import "./AdminPage.css";
 import api from "../utils/api";
+import API_BASE_URL from "../config";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
 
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [userPage, setUserPage] = useState(1);
   const [logs, setLogs] = useState([]);
   const [monitoring, setMonitoring] = useState(null);
 
@@ -18,6 +22,8 @@ export default function AdminPage() {
   const [selectedSenior, setSelectedSenior] = useState("");
   const [selectedCaregiver, setSelectedCaregiver] = useState("");
   const [connections, setConnections] = useState([]);
+  const [connectionSearch, setConnectionSearch] = useState("");
+  const [connectionPage, setConnectionPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -300,7 +306,15 @@ export default function AdminPage() {
     <div className="admin-container">
       <div className="admin-header">
         <h1>Admin Dashboard</h1>
-        <p>Welcome, {currentUser.fullName || "Administrator"}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <img
+            src={`${API_BASE_URL}/api/users/${currentUser?.id}/profile-picture`}
+            alt=""
+            style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover", border: "2px solid #e0e0e0" }}
+            onError={(e) => { e.target.style.display = "none"; }}
+          />
+          <p style={{ margin: 0 }}>Welcome, {currentUser?.fullName || "Administrator"}</p>
+        </div>
       </div>
 
       <div className="admin-tabs">
@@ -332,6 +346,16 @@ export default function AdminPage() {
             >
               {showCreateAdmin ? "Cancel" : "+ Create Admin Account"}
             </button>
+          </div>
+
+          <div style={{ marginBottom: "20px" }}>
+            <input
+              type="text"
+              placeholder="Search by name, email, or role..."
+              value={userSearch}
+              onChange={(e) => { setUserSearch(e.target.value); setUserPage(1); }}
+              style={{ width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" }}
+            />
           </div>
 
           {showCreateAdmin && (
@@ -368,9 +392,24 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {users.map((user) => (
+              {(() => {
+                const filtered = users.filter((user) => {
+                  if (!userSearch.trim()) return true;
+                  const term = userSearch.toLowerCase();
+                  return (
+                    user.fullName?.toLowerCase().includes(term) ||
+                    user.email?.toLowerCase().includes(term) ||
+                    user.role?.toLowerCase().includes(term)
+                  );
+                });
+                const totalPages = Math.ceil(filtered.length / 10);
+                const paginated = filtered.slice((userPage - 1) * 10, userPage * 10);
+                return paginated.map((user) => (
                 <tr key={user._id}>
-                  <td>{user.fullName}</td>
+                  <td style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <UserAvatar userId={user._id} fullName={user.fullName} size={28} />
+                    {user.fullName}
+                  </td>
                   <td>{user.email}</td>
                   <td>
                     <select value={user.role} onChange={(e) => handleUpdateUser(user._id, { role: e.target.value })}>
@@ -414,9 +453,43 @@ export default function AdminPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+              ));
+              })()}
             </tbody>
           </table>
+
+          {(() => {
+            const filtered = users.filter((user) => {
+              if (!userSearch.trim()) return true;
+              const term = userSearch.toLowerCase();
+              return (
+                user.fullName?.toLowerCase().includes(term) ||
+                user.email?.toLowerCase().includes(term) ||
+                user.role?.toLowerCase().includes(term)
+              );
+            });
+            const totalPages = Math.ceil(filtered.length / 10);
+            if (totalPages <= 1) return null;
+            return (
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "12px", marginTop: "20px" }}>
+                <button
+                  onClick={() => setUserPage((p) => Math.max(1, p - 1))}
+                  disabled={userPage === 1}
+                  style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", cursor: userPage === 1 ? "default" : "pointer", opacity: userPage === 1 ? 0.5 : 1 }}
+                >
+                  Previous
+                </button>
+                <span style={{ fontSize: "14px" }}>Page {userPage} of {totalPages}</span>
+                <button
+                  onClick={() => setUserPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={userPage === totalPages}
+                  style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", cursor: userPage === totalPages ? "default" : "pointer", opacity: userPage === totalPages ? 0.5 : 1 }}
+                >
+                  Next
+                </button>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -492,10 +565,22 @@ export default function AdminPage() {
 
           {/* Current Connections Table */}
           <h3>Current Connections</h3>
+
+          <div style={{ marginBottom: "15px", marginTop: "15px" }}>
+            <input
+              type="text"
+              placeholder="Search by name or email..."
+              value={connectionSearch}
+              onChange={(e) => { setConnectionSearch(e.target.value); setConnectionPage(1); }}
+              style={{ width: "100%", padding: "10px 14px", borderRadius: "6px", border: "1px solid #ccc", fontSize: "15px", boxSizing: "border-box" }}
+            />
+          </div>
+
           {connections.length === 0 ? (
             <p>No active connections found.</p>
           ) : (
-            <table className="admin-table" style={{ marginTop: "15px" }}>
+            <>
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th>Senior Name</th>
@@ -506,7 +591,19 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {connections.map((conn, index) => (
+                {(() => {
+                  const filtered = connections.filter((conn) => {
+                    if (!connectionSearch.trim()) return true;
+                    const term = connectionSearch.toLowerCase();
+                    return (
+                      conn.seniorName?.toLowerCase().includes(term) ||
+                      conn.seniorEmail?.toLowerCase().includes(term) ||
+                      conn.caregiverName?.toLowerCase().includes(term) ||
+                      conn.caregiverEmail?.toLowerCase().includes(term)
+                    );
+                  });
+                  const paginated = filtered.slice((connectionPage - 1) * 10, connectionPage * 10);
+                  return paginated.map((conn, index) => (
                   <tr key={index}>
                     <td>{conn.seniorName}</td>
                     <td>{conn.seniorEmail}</td>
@@ -521,9 +618,45 @@ export default function AdminPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  ));
+                })()}
               </tbody>
             </table>
+
+            {(() => {
+              const filtered = connections.filter((conn) => {
+                if (!connectionSearch.trim()) return true;
+                const term = connectionSearch.toLowerCase();
+                return (
+                  conn.seniorName?.toLowerCase().includes(term) ||
+                  conn.seniorEmail?.toLowerCase().includes(term) ||
+                  conn.caregiverName?.toLowerCase().includes(term) ||
+                  conn.caregiverEmail?.toLowerCase().includes(term)
+                );
+              });
+              const totalPages = Math.ceil(filtered.length / 10);
+              if (totalPages <= 1) return null;
+              return (
+                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "12px", marginTop: "20px" }}>
+                  <button
+                    onClick={() => setConnectionPage((p) => Math.max(1, p - 1))}
+                    disabled={connectionPage === 1}
+                    style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", cursor: connectionPage === 1 ? "default" : "pointer", opacity: connectionPage === 1 ? 0.5 : 1 }}
+                  >
+                    Previous
+                  </button>
+                  <span style={{ fontSize: "14px" }}>Page {connectionPage} of {totalPages}</span>
+                  <button
+                    onClick={() => setConnectionPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={connectionPage === totalPages}
+                    style={{ padding: "8px 16px", borderRadius: "6px", border: "1px solid #ccc", cursor: connectionPage === totalPages ? "default" : "pointer", opacity: connectionPage === totalPages ? 0.5 : 1 }}
+                  >
+                    Next
+                  </button>
+                </div>
+              );
+            })()}
+            </>
           )}
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 function MyCaregiversPage() {
   //store the list of connections
@@ -58,6 +59,7 @@ function MyCaregiversPage() {
             className="card"
           >
             <p>
+              <UserAvatar userId={connection.caregiverId._id} fullName={connection.caregiverId.fullName} size={36} style={{ marginRight: 8 }} />
               <strong>Name:</strong> {connection.caregiverId.fullName}
             </p>
             <p>

@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
+  const [avatarKey, setAvatarKey] = useState(Date.now());
 
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
@@ -46,8 +47,12 @@ export function AuthProvider({ children }) {
     });
   };
 
+  const refreshAvatar = () => {
+    setAvatarKey(Date.now());
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, token, login, logout, updateUser, avatarKey, refreshAvatar }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../utils/api";
+import API_BASE_URL from "../config";
 import { useAuth } from "../context/AuthContext";
 
 export default function EditProfilePage() {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({});
+  const [picturePreview, setPicturePreview] = useState(null);
+  const [pictureFile, setPictureFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
-  const { user: authUser, token, updateUser } = useAuth();
+  const { user: authUser, token, updateUser, refreshAvatar } = useAuth();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -40,8 +44,42 @@ export default function EditProfilePage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handlePictureChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setPictureFile(file);
+    setPicturePreview(URL.createObjectURL(file));
+  };
+
+  const uploadPicture = async () => {
+    if (!pictureFile) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("profilePicture", pictureFile);
+
+      const res = await fetch(`${API_BASE_URL}/api/users/${user._id}/profile-picture`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Upload failed");
+      setPictureFile(null);
+      refreshAvatar();
+    } catch (error) {
+      console.error(error);
+      alert("Failed to upload picture");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSave = async () => {
     try {
+      // Upload picture first if one was selected
+      if (pictureFile) await uploadPicture();
+
       const { ok, data } = await api(`/api/users/${user._id}`, {
         method: "PUT",
         body: form,
@@ -89,6 +127,42 @@ export default function EditProfilePage() {
       </div>
 
       <div style={{ border: "1px solid #e0e0e0", borderRadius: "8px", padding: "20px", marginBottom: "16px" }}>
+        {/* Profile Picture Upload */}
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+          <div style={{
+            width: "96px", height: "96px", borderRadius: "50%", margin: "0 auto 12px",
+            overflow: "hidden", background: "#e8eaf6", display: "flex",
+            alignItems: "center", justifyContent: "center",
+          }}>
+            {picturePreview ? (
+              <img src={picturePreview} alt="Preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : user.profilePicture ? (
+              <img src={`${API_BASE_URL}/api/users/${user._id}/profile-picture?t=${Date.now()}`} alt="Profile"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
+            ) : (
+              <span style={{ fontSize: "36px", fontWeight: "600", color: "#3949ab" }}>
+                {user.fullName?.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+          <label style={{
+            display: "inline-block", padding: "6px 16px", fontSize: "13px",
+            background: "#e8eaf6", color: "#3949ab", borderRadius: "6px",
+            cursor: "pointer", fontWeight: "500",
+          }}>
+            {uploading ? "Uploading..." : "Choose Photo"}
+            <input type="file" accept="image/*" onChange={handlePictureChange}
+              style={{ display: "none" }} disabled={uploading} />
+          </label>
+          {pictureFile && (
+            <p style={{ fontSize: "12px", color: "#666", marginTop: "6px" }}>
+              Selected: {pictureFile.name}
+            </p>
+          )}
+        </div>
+
         {fields.map((field) => (
           <div key={field.name} style={{ marginBottom: "16px" }}>
             <label style={{ display: "block", fontSize: "12px", color: "#888", marginBottom: "4px" }}>

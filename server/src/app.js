@@ -9,6 +9,7 @@ const checkinRoutes = require("./routes/checkinRoutes");
 const alertRoutes = require("./routes/alertRoutes");
 const medicationRoutes = require("./routes/medicationRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/", (req, res) => {
     res.json({ message: "SafeSenior API is running" });
 });
 
+app.use("/api/users", uploadRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/connections", connectionRoutes);

@@ -107,6 +107,45 @@ const loginUser = async (req, res) => {
     }
 };
 
+const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({ message: "Please provide your email" });
+        }
+
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({ message: "No account found with that email" });
+        }
+
+        if (!user.isActive) {
+            return res.status(403).json({ message: "This account has been deactivated. Please contact an administrator." });
+        }
+
+        // Generate a random temporary password
+        const tempPassword =
+            Math.random().toString(36).slice(-10) +
+            Math.random().toString(36).slice(-2).toUpperCase();
+
+        const hashedPassword = await bcrypt.hash(tempPassword, 10);
+        user.password = hashedPassword;
+        await user.save();
+
+        res.status(200).json({
+            message: "Password has been reset",
+            tempPassword,
+        });
+
+        await createLog("Password Reset", user._id, `Password reset via forgot password for ${user.fullName} (${user.email})`);
+    } catch (error) {
+        console.error("FORGOT PASSWORD ERROR:", error);
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
 const getMe = async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select("-password");
@@ -124,5 +163,6 @@ const getMe = async (req, res) => {
 module.exports = {
     registerUser,
     loginUser,
+    forgotPassword,
     getMe,
 };

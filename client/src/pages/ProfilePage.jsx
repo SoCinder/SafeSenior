@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../utils/api";
+import API_BASE_URL from "../config";
 import { useAuth } from "../context/AuthContext";
 
 export default function ProfilePage() {
@@ -58,9 +59,20 @@ export default function ProfilePage() {
         <div style={{
           width: "56px", height: "56px", borderRadius: "50%",
           background: "#e8eaf6", display: "flex", alignItems: "center",
-          justifyContent: "center", fontSize: "20px", fontWeight: "600", color: "#3949ab"
+          justifyContent: "center", fontSize: "20px", fontWeight: "600", color: "#3949ab",
+          overflow: "hidden",
         }}>
-          {user.fullName?.charAt(0).toUpperCase()}
+          {user.profilePicture ? (
+            <img
+              src={`${API_BASE_URL}/api/users/${user._id}/profile-picture?t=${Date.now()}`}
+              alt="Profile"
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              onError={(e) => { e.target.style.display = "none"; e.target.nextSibling && (e.target.nextSibling.style.display = ""); }}
+            />
+          ) : null}
+          <span style={{ display: user.profilePicture ? "none" : "" }}>
+            {user.fullName?.charAt(0).toUpperCase()}
+          </span>
         </div>
         <div>
           <h2 style={{ margin: 0, fontSize: "20px" }}>{user.fullName}</h2>

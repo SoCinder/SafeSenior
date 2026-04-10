@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config";
 
 function Navbar() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, avatarKey } = useAuth();
   const role = user?.role;
 
   const handleLogout = () => {
@@ -44,7 +45,17 @@ function Navbar() {
           <Link to="/profile" className="nav-link">Profile</Link>
         )}
 
-        {user && <span className="nav-user">{user.fullName}</span>}
+        {user && (
+          <span className="nav-user">
+            <img
+              src={`${API_BASE_URL}/api/users/${user.id}/profile-picture?v=${avatarKey}`}
+              alt=""
+              className="nav-avatar"
+              onError={(e) => { e.target.style.display = "none"; }}
+            />
+            {user.fullName}
+          </span>
+        )}
 
         {user && (
           <button onClick={handleLogout} className="logout-button">

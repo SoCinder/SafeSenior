@@ -16,6 +16,7 @@ import SOSPage from "./pages/SOSPage";
 import DailyCheckinPage from "./pages/DailyCheckinPage";
 import AlertsPage from "./pages/AlertsPage";
 import AccountInactivePage from "./pages/AccountInactivePage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, token } = useAuth();
@@ -36,7 +37,7 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 function App() {
   const location = useLocation();
-  const authRoutes = ["/login", "/register", "/account-inactive"];
+  const authRoutes = ["/login", "/register", "/account-inactive", "/forgot-password"];
   const hideNavbar = authRoutes.includes(location.pathname);
   const { user } = useAuth();
 
@@ -49,6 +50,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/account-inactive" element={<AccountInactivePage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         <Route
           path="/profile"

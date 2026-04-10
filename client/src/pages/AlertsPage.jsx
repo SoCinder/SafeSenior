@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 import "../pages/AlertsPage.css";
 
 function AlertsPage() {
@@ -65,6 +66,7 @@ function AlertsPage() {
         alerts.map((alert) => (
           <div key={alert._id} className="message" data-type={alert.type}>
             <p>
+              <UserAvatar userId={alert.seniorId._id} fullName={alert.seniorId.fullName} size={28} style={{ marginRight: 8 }} />
               <strong>Senior:</strong> {alert.seniorId.fullName}
             </p>
             <p>

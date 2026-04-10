@@ -34,7 +34,7 @@ export default async function api(path, { method = "GET", body, headers = {}, ..
 
   const res = await fetch(`${API_BASE_URL}${path}`, opts);
 
-  if (res.status === 401) {
+  if (res.status === 401 && !path.startsWith("/api/auth/")) {
     // clear in-memory token and redirect to login
     authToken = null;
     localStorage.removeItem("token");

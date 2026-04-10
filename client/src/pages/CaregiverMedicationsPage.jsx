@@ -3,6 +3,7 @@ import MedicationModal from "../components/MedicationModal";
 import "../pages/CaregiverMedicationsPage.css";
 import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 export default function CaregiverMedicationsPage() {
   const [medications, setMedications] = useState([]);
@@ -193,7 +194,10 @@ export default function CaregiverMedicationsPage() {
             ) : (
               medications.map((med) => (
                 <tr key={med._id}>
-                  <td>{med.seniorId?.fullName}</td>
+                  <td style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <UserAvatar userId={med.seniorId?._id} fullName={med.seniorId?.fullName} size={28} />
+                    {med.seniorId?.fullName}
+                  </td>
                   <td>{med.name}</td>
                   <td>{med.dose}</td>
                   <td>{new Date(med.date).toLocaleDateString()}</td>

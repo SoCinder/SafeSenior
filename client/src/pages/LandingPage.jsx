@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config";
 
 export default function LandingPage() {
   const { user } = useAuth();
@@ -16,6 +17,18 @@ export default function LandingPage() {
     }}>
       <div style={{ maxWidth: 800, textAlign: "center" }}>
         <h1>SafeSenior</h1>
+
+        {user && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginBottom: "12px" }}>
+            <img
+              src={`${API_BASE_URL}/api/users/${user.id}/profile-picture`}
+              alt=""
+              style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover", border: "2px solid #e0e0e0" }}
+              onError={(e) => { e.target.style.display = "none"; }}
+            />
+          </div>
+        )}
+
         <p style={{ fontSize: 18, color: "#444" }}>
           Manage medication reminders, check-ins, and caregiver connections
           safely and simply.{" "}
