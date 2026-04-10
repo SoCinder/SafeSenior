@@ -4,6 +4,8 @@ const router = express.Router();
 const {
   getAllUsers,
   updateUser,
+  deleteUser,
+  createAdmin,
   resetUserPassword,
   getStats,
   getLogs,
@@ -22,6 +24,8 @@ router.get("/users", protect, adminProtect, getAllUsers);
 router.get("/logs", protect, adminProtect, getLogs);
 router.get("/monitoring", protect, adminProtect, getSystemMonitoring);
 router.patch("/users/:id", protect, adminProtect, updateUser);
+router.delete("/users/:id", protect, adminProtect, deleteUser);
+router.post("/create-admin", protect, adminProtect, createAdmin);
 router.post("/users/:id/reset-password", protect, adminProtect, resetUserPassword);
 router.post("/assign-senior", protect, adminProtect, assignSeniorToCaregiver);
 router.post("/remove-senior", protect, adminProtect, removeSeniorFromCaregiver);

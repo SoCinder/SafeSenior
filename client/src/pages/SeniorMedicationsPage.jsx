@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 import "../pages/SeniorMedicationsPage.css";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function SeniorMedicationsPage() {
   const [medications, setMedications] = useState([]);
   const [message, setMessage] = useState("");
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const userId = user._id || user.id;
+  const { user } = useAuth();
+  const userId = user?._id || user?.id;
 
   const handleMissed = async (medication, reminderIndex) => {
     try {
       const alertMessage = `${medication.name} was missed at ${medication.dailyReminders[reminderIndex].time}`;
 
-      const alertsResponse = await fetch(`${API_BASE_URL}/api/alerts`);
-      const alertsData = await alertsResponse.json();
+      const { ok: alertsOk, data: alertsData } = await api("/api/alerts");
 
-      const alreadyExists = alertsData.some((alert) => {
+      const alreadyExists = (alertsOk ? alertsData : []).some((alert) => {
         return (
           alert.type === "missed_medication" &&
           alert.message === alertMessage &&
@@ -25,37 +25,27 @@ function SeniorMedicationsPage() {
         );
       });
 
-      const response = await fetch(
-        `${API_BASE_URL}/api/medications/${medication._id}/reminders/${reminderIndex}/missed`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
+      const { ok, data } = await api(
+        `/api/medications/${medication._id}/reminders/${reminderIndex}/missed`,
+        { method: "PUT" },
       );
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (ok) {
         if (!alreadyExists) {
-          await fetch(`${API_BASE_URL}/api/alerts`, {
+          await api("/api/alerts", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
+            body: {
               seniorId: medication.seniorId._id || medication.seniorId,
               caregiverId: medication.caregiverId._id || medication.caregiverId,
               type: "missed_medication",
               message: alertMessage,
               priority: "high",
               isRead: false,
-            }),
+            },
           });
         }
       } else {
-        setMessage(data.message || "Failed to update medication");
+        setMessage(data?.message || "Failed to update medication");
       }
     } catch {
       setMessage("Error updating medication");
@@ -93,28 +83,20 @@ function SeniorMedicationsPage() {
     }
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/medications/senior/${userId}`,
-      );
+      const { ok, data } = await api(`/api/medications/senior/${userId}`);
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (ok) {
         await checkMissedMedications(data);
 
-        const refreshResponse = await fetch(
-          `${API_BASE_URL}/api/medications/senior/${userId}`,
-        );
+        const refreshResult = await api(`/api/medications/senior/${userId}`);
 
-        const refreshData = await refreshResponse.json();
-
-        if (refreshResponse.ok) {
-          setMedications(refreshData);
+        if (refreshResult.ok) {
+          setMedications(refreshResult.data);
         } else {
           setMedications(data);
         }
       } else {
-        setMessage(data.message || "Failed to load medications");
+        setMessage(data?.message || "Failed to load medications");
       }
     } catch {
       setMessage("Error loading medications");
@@ -127,26 +109,19 @@ function SeniorMedicationsPage() {
 
   const handleTaken = async (medicationId, reminderIndex) => {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
+      const { ok, data } = await api(
+        `/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            note: "",
-          }),
+          body: { note: "" },
         },
       );
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (ok) {
         setMessage("Medication marked as taken");
         fetchMedications();
       } else {
-        setMessage(data.message || "Failed to update medication");
+        setMessage(data?.message || "Failed to update medication");
       }
     } catch {
       setMessage("Error updating medication");

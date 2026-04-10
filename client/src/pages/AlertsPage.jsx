@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 import "../pages/AlertsPage.css";
 
 function AlertsPage() {
@@ -15,18 +16,17 @@ function AlertsPage() {
   //test caregiver Angela Underwood
   //const caregiverId = "69b3600a3138d9d1e0de7019";
 
-  //get logged in caregiver
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const caregiverId = user._id || user.id;
+  // get logged in caregiver from AuthContext
+  const { user } = useAuth();
+  const caregiverId = user?._id || user?.id;
 
   //load alerts when the page opens
   useEffect(() => {
     const fetchAlerts = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/alerts`);
-        const data = await response.json();
+        const { ok, data } = await api("/api/alerts");
 
-        if (response.ok) {
+        if (ok) {
           //only keep alerts for this caregiver
           const filteredAlerts = data.filter((alert) => {
             return alert.caregiverId && alert.caregiverId._id === caregiverId;
@@ -34,11 +34,10 @@ function AlertsPage() {
 
           setAlerts(filteredAlerts);
         } else {
-          setError(data.message || "Failed to load alerts.");
+          setError(data?.message || "Failed to load alerts.");
         }
       } catch (error) {
         setError("Error connecting to server.");
-        console.log(error);
       } finally {
         setLoading(false);
       }

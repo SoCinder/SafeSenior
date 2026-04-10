@@ -1,28 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function EditProfilePage() {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({});
   const navigate = useNavigate();
+  const { user: authUser, token, updateUser } = useAuth();
 
   useEffect(() => {
     const fetchUser = async () => {
-      const storedUser = localStorage.getItem("user");
-      const token = localStorage.getItem("token");
-
-      if (!storedUser) {
+      if (!authUser) {
         navigate("/");
         return;
       }
 
       try {
-        const parsedUser = JSON.parse(storedUser);
-        const res = await fetch(`${API_BASE_URL}/api/users/${parsedUser.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
+        const { ok, data } = await api(`/api/users/${authUser.id}`);
+        if (!ok) { navigate("/"); return; }
         setUser(data);
         setForm({
           fullName:             data.fullName || "",
@@ -46,26 +42,22 @@ export default function EditProfilePage() {
 
   const handleSave = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${API_BASE_URL}/api/users/${user._id}`, {
+      const { ok, data } = await api(`/api/users/${user._id}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
+        body: form,
       });
 
-      if (!res.ok) throw new Error("Update failed");
+      if (!ok) throw new Error("Update failed");
 
-      const updatedUser = await res.json();
+      const updatedUser = data;
 
-      localStorage.setItem("user", JSON.stringify({
+      // update context + persistent storage
+      updateUser({
         id: updatedUser._id,
         fullName: updatedUser.fullName,
         email: updatedUser.email,
         role: updatedUser.role,
-      }));
+      });
 
       navigate("/profile");
     } catch (error) {
