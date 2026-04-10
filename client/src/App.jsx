@@ -1,7 +1,9 @@
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import { useAuth } from "./context/AuthContext";
 
 import LoginPage from "./pages/LoginPage";
+import LandingPage from "./pages/LandingPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
@@ -15,11 +17,10 @@ import CheckinsPage from "./pages/CheckinsPage";
 import AlertsPage from "./pages/AlertsPage";
 
 function ProtectedRoute({ children, allowedRoles }) {
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user"));
+  const { user, token } = useAuth();
 
   if (!token || !user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (!allowedRoles.includes(user.role)) {
@@ -34,16 +35,17 @@ function ProtectedRoute({ children, allowedRoles }) {
 
 function App() {
   const location = useLocation();
-  const authRoutes = ["/", "/register"];
+  const authRoutes = ["/login", "/register"];
   const hideNavbar = authRoutes.includes(location.pathname);
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const { user } = useAuth();
 
   return (
     <div className="app-shell">
       {!hideNavbar && <Navbar />}
 
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
         <Route
@@ -95,7 +97,7 @@ function App() {
           path="/medications"
           element={
             <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
-              {user.role === "Senior" ? (
+              {user?.role === "Senior" ? (
                 <SeniorMedicationsPage />
               ) : (
                 <CaregiverMedicationsPage />

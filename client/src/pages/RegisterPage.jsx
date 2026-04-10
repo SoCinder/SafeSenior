@@ -1,5 +1,6 @@
 import { useState } from "react";
-import API_BASE_URL from "../config";
+import { useNavigate } from "react-router-dom";
+import api from "../utils/api";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -22,34 +23,32 @@ export default function RegisterPage() {
     }));
   };
 
+  const navigate = useNavigate();
+
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage("");
     setIsError(false);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      const { ok, data } = await api("/api/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        body: formData,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
+      if (!ok) {
         setIsError(true);
-        setMessage(data.error || data.message || "Registration failed.");
+        setMessage(data?.error || data?.message || "Registration failed.");
         return;
       }
-
-      localStorage.setItem("token", data.token);
+      // Don't auto-login: redirect to login and prefill credentials
       setIsError(false);
-      setMessage("Registration successful.");
+      setMessage("Registration successful. Redirecting to login...");
 
-      console.log("Registered user:", data.user);
-      console.log("Token:", data.token);
+      // navigate to login and pass email/password to autofill
+      navigate("/login", {
+        state: { email: formData.email, password: formData.password },
+      });
     } catch (error) {
       console.error(error);
       setIsError(true);
@@ -131,7 +130,6 @@ export default function RegisterPage() {
             >
               <option value="Senior">Senior</option>
               <option value="Caregiver">Caregiver</option>
-              <option value="Admin">Admin</option>
             </select>
           </div>
 

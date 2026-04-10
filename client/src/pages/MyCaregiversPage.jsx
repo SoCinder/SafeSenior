@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function MyCaregiversPage() {
   //store the list of connections
@@ -11,27 +12,22 @@ function MyCaregiversPage() {
   //store error message
   const [error, setError] = useState("");
 
+  const { token } = useAuth();
+
   //load caregivers when the page opens
   useEffect(() => {
     const fetchConnections = async () => {
       try {
-        const token = localStorage.getItem("token");
+        
+        const { ok, data } = await api("/api/connections/my-caregivers");
 
-        const response = await fetch(`${API_BASE_URL}/api/connections/my-caregivers`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        const data = await response.json();
-
-        if (response.ok) {
+        if (ok) {
           setConnections(data);
         } else {
-          setError(data.message || "Failed to load caregivers.");
+          setError(data?.message || "Failed to load caregivers.");
         }
       } catch (error) {
         setError("Error connecting to server.");
-        console.log(error);
       } finally {
         setLoading(false);
       }

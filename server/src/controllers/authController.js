@@ -33,11 +33,14 @@ const registerUser = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // Prevent public registration of Admin accounts
+        const safeRole = (role === "Admin") ? "Senior" : (role || "Senior");
+
         const user = await User.create({
             fullName,
             email,
             password: hashedPassword,
-            role: role || "Senior",
+            role: safeRole,
             phone,
             emergencyContactName,
             emergencyContactPhone,

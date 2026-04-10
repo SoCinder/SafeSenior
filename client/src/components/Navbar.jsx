@@ -1,27 +1,27 @@
 import { Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
   const navigate = useNavigate();
-
-  const storedUser = localStorage.getItem("user");
-  const user = storedUser ? JSON.parse(storedUser) : null;
+  const { user, logout } = useAuth();
   const role = user?.role;
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    logout();
     navigate("/");
   };
 
   return (
     <div className="navbar">
-      <div className="navbar-title">SafeSenior</div>
+      <Link to="/" className="navbar-title">SafeSenior</Link>
 
       <div className="navbar-links">
+        {user && <Link to="/" className="nav-link">Home</Link>}
+
         {role === "Senior" && (
           <>
-            <Link to="/Senior" className="nav-link">Caregivers</Link>
+            <Link to="/Senior" className="nav-link">Senior Dashboard</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/checkins" className="nav-link">Check-ins</Link>
             <Link to="/sos" className="nav-link">SOS</Link>
@@ -30,14 +30,14 @@ function Navbar() {
 
         {role === "Caregiver" && (
           <>
-            <Link to="/Caregiver" className="nav-link">Seniors</Link>
+            <Link to="/Caregiver" className="nav-link">Caregiver Dashboard</Link>
             <Link to="/medications" className="nav-link">Medications</Link>
             <Link to="/alerts" className="nav-link">Alerts</Link>
           </>
         )}
 
         {role === "Admin" && (
-          <Link to="/Admin" className="nav-link">Home</Link>
+          <Link to="/Admin" className="nav-link">Admin Dashboard</Link>
         )}
 
         {user && (
@@ -46,9 +46,11 @@ function Navbar() {
 
         {user && <span className="nav-user">{user.fullName}</span>}
 
-        <button onClick={handleLogout} className="logout-button">
-          Logout
-        </button>
+        {user && (
+          <button onClick={handleLogout} className="logout-button">
+            Logout
+          </button>
+        )}
       </div>
     </div>
   );

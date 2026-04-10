@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function MySeniorsPage() {
   //store the list of seniors with their latest checkin
@@ -11,27 +12,20 @@ function MySeniorsPage() {
   //store error message
   const [error, setError] = useState("");
 
+  const { token } = useAuth();
+
 
   //load seniors and checkins when the page opens
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const connectionsResponse = await fetch(`${API_BASE_URL}/api/connections/my-seniors`,{
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        const connectionsData = await connectionsResponse.json();
-        const checkinsResponse = await fetch(`${API_BASE_URL}/api/checkins`,{
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        const checkinsData = await checkinsResponse.json();
+        const connResult = await api("/api/connections/my-seniors");
+        const connectionsData = connResult.data;
+        const checkinResult = await api("/api/checkins");
+        const checkinsData = checkinResult.data;
 
         //make sure both requests worked
-        if (connectionsResponse.ok && checkinsResponse.ok) {
+        if (connResult.ok && checkinResult.ok) {
 
           //build a new array that adds the latest checkin to each senior
           const seniorsWithLatestCheckin = connectionsData.map((connection) => {
@@ -66,7 +60,6 @@ function MySeniorsPage() {
         }
       } catch (error) {
         setError("Error connecting to server.");
-        console.log(error);
       } finally {
         setLoading(false);
       }

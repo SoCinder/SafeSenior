@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import MedicationModal from "../components/MedicationModal";
 import "../pages/CaregiverMedicationsPage.css";
-import API_BASE_URL from "../config";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function CaregiverMedicationsPage() {
   const [medications, setMedications] = useState([]);
@@ -12,8 +13,8 @@ export default function CaregiverMedicationsPage() {
   const [open, setOpen] = useState(false);
   const [selectedMedication, setSelectedMedication] = useState(null);
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const caregiverId = user._id || user.id;
+  const { user } = useAuth();
+  const caregiverId = user?._id || user?.id;
 
   useEffect(() => {
     fetchMedications();
@@ -23,10 +24,9 @@ export default function CaregiverMedicationsPage() {
   // fetch medications created by caregiver
   const fetchMedications = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/medications`);
-      const data = await response.json();
+      const { ok, data } = await api("/api/medications");
 
-      if (response.ok) {
+      if (ok) {
         const myMedications = data.filter((med) => {
           return (
             med.caregiverId &&
@@ -49,10 +49,9 @@ export default function CaregiverMedicationsPage() {
   // fetch caregiver connections to get connected seniors
   const fetchConnections = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/connections`);
-      const data = await response.json();
+      const { ok, data } = await api("/api/connections");
 
-      if (response.ok) {
+      if (ok) {
         const myConnections = data.filter((c) => {
           return (
             c.caregiverId &&
@@ -63,16 +62,12 @@ export default function CaregiverMedicationsPage() {
           );
         });
 
-        console.log("Fetched connections:", data);
-        console.log("Filtered connections:", myConnections);
-
         setConnections(myConnections);
       } else {
         setError("Failed to load seniors");
       }
     } catch (error) {
       setError("Failed to load seniors");
-      console.log(error);
     }
   };
 
@@ -86,11 +81,9 @@ export default function CaregiverMedicationsPage() {
     if (!window.confirm("Delete this medication?")) return;
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/medications/${id}`, {
-        method: "DELETE",
-      });
+      const { ok } = await api(`/api/medications/${id}`, { method: "DELETE" });
 
-      if (response.ok) {
+      if (ok) {
         fetchMedications();
       } else {
         alert("Failed to delete medication");
@@ -105,18 +98,15 @@ export default function CaregiverMedicationsPage() {
     try {
       //edit existing
       if (selectedMedication) {
-        const response = await fetch(
-          `${API_BASE_URL}/api/medications/${selectedMedication._id}`,
+        const { ok } = await api(
+          `/api/medications/${selectedMedication._id}`,
           {
             method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(formData),
+            body: formData,
           },
         );
 
-        if (response.ok) {
+        if (ok) {
           setOpen(false);
           setSelectedMedication(null);
           fetchMedications();
@@ -128,12 +118,9 @@ export default function CaregiverMedicationsPage() {
       }
 
       //create new medication
-      const response = await fetch(`${API_BASE_URL}/api/medications`, {
+      const { ok } = await api("/api/medications", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+        body: {
           seniorId: formData.seniorId,
           caregiverId: caregiverId,
           name: formData.name,
@@ -142,10 +129,10 @@ export default function CaregiverMedicationsPage() {
           duration: formData.duration,
           instructions: formData.instructions,
           dailyReminders: formData.dailyReminders,
-        }),
+        },
       });
 
-      if (response.ok) {
+      if (ok) {
         setOpen(false);
         fetchMedications();
       } else {
