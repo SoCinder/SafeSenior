@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { createLog } = require("../utils/logger");
 
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
@@ -52,6 +53,9 @@ const registerUser = async (req, res) => {
                 role: user.role,
             },
         });
+
+        await createLog("User Created", newUser._id, `New user registered: ${fullName} (${email})`);
+
     } catch (error) {
         console.error("REGISTER ERROR:", error);
         res.status(500).json({ message: "Server error", error: error.message });
@@ -88,6 +92,8 @@ const loginUser = async (req, res) => {
                 role: user.role,
             },
         });
+
+        await createLog("User Login", user._id, `${user.fullName} logged in`);
     } catch (error) {
         res.status(500).json({ message: "Server error", error: error.message });
     }

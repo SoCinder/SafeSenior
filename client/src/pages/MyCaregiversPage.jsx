@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_BASE_URL from "../config";
 
 function MyCaregiversPage() {
   //store the list of connections
@@ -10,31 +11,21 @@ function MyCaregiversPage() {
   //store error message
   const [error, setError] = useState("");
 
-  //test senior Dan Smith
-  //const seniorId = "69b3558e02fcbff6706a1c31";
-
-  //get logged in senior
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const seniorId = user._id || user.id;
-
   //load caregivers when the page opens
   useEffect(() => {
     const fetchConnections = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/connections");
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(`${API_BASE_URL}/api/connections/my-caregivers`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const data = await response.json();
 
         if (response.ok) {
-          //only keep accepted connections for this senior
-          const filteredConnections = data.filter((connection) => {
-            return (
-              connection.seniorId &&
-              connection.seniorId._id === seniorId &&
-              connection.status === "accepted"
-            );
-          });
-
-          setConnections(filteredConnections);
+          setConnections(data);
         } else {
           setError(data.message || "Failed to load caregivers.");
         }

@@ -80,8 +80,42 @@ const deleteConnection = async (req, res) => {
   }
 };
 
+//get caregivers for logged in senior
+const getMyCaregivers = async (req, res) => {
+  try {
+    const connections = await Connection.find({
+      seniorId: req.user._id,
+      status: "accepted",
+    })
+    .populate("seniorId")
+    .populate("caregiverId");
+
+    res.status(200).json(connections);
+  } catch (error) {
+    re.status(500).json({ message: error.message });
+  }
+};
+
+//get seniors for logged-in caregiver
+const getMySeniors = async (req, res) => {
+  try {
+    const connections = await Connection.find({
+      caregiverId: req.user._id,
+      status: "accepted",
+    })
+    .populate("seniorId")
+    .populate("caregiverId");
+
+    res.status(200).json(connections);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   getAllConnections,
+  getMyCaregivers,
+  getMySeniors,
   getConnectionById,
   createConnection,
   updateConnection,

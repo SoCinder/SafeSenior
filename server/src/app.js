@@ -8,6 +8,7 @@ const connectionRoutes = require("./routes/connectionRoutes");
 const checkinRoutes = require("./routes/checkinRoutes");
 const alertRoutes = require("./routes/alertRoutes");
 const medicationRoutes = require("./routes/medicationRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
@@ -24,5 +25,6 @@ app.use("/api/connections", connectionRoutes);
 app.use("/api/checkins", checkinRoutes);
 app.use("/api/alerts", alertRoutes);
 app.use("/api/medications", medicationRoutes); 
+app.use("/api/admin", adminRoutes);
 
 module.exports = app;

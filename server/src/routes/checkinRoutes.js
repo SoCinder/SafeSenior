@@ -10,14 +10,16 @@ const {
   deleteCheckin,
 } = require("../controllers/checkinController");
 
+const { protect } = require("../middleware/authMiddleware");
+
 router.get("/", getAllCheckins);
 
 router.get("/:id", getCheckinById);
 
-router.post("/", createCheckin);
+router.post("/", protect, createCheckin);
 
-router.put("/:id", updateCheckin);
+router.put("/:id", protect, updateCheckin);
 
-router.delete("/:id", deleteCheckin);
+router.delete("/:id", protect, deleteCheckin);
 
 module.exports = router;

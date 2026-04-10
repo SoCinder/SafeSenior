@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_BASE_URL from "../config";
 
 function MySeniorsPage() {
   //store the list of seniors with their latest checkin
@@ -10,35 +11,30 @@ function MySeniorsPage() {
   //store error message
   const [error, setError] = useState("");
 
-  //test caregiver Angela Underwood
-  //const caregiverId = "69b3600a3138d9d1e0de7019";
-
-  //get logged in caregiver
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const caregiverId = user._id || user.id;
 
   //load seniors and checkins when the page opens
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const connectionsResponse = await fetch("http://localhost:5000/api/connections");
+        const token = localStorage.getItem("token");
+        const connectionsResponse = await fetch(`${API_BASE_URL}/api/connections/my-seniors`,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const connectionsData = await connectionsResponse.json();
-        const checkinsResponse = await fetch("http://localhost:5000/api/checkins");
+        const checkinsResponse = await fetch(`${API_BASE_URL}/api/checkins`,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const checkinsData = await checkinsResponse.json();
 
         //make sure both requests worked
         if (connectionsResponse.ok && checkinsResponse.ok) {
-          //keep only accepted connections for this caregiver
-          const caregiverConnections = connectionsData.filter((connection) => {
-            return (
-              connection.caregiverId &&
-              connection.caregiverId._id === caregiverId &&
-              connection.status === "accepted"
-            );
-          });
 
           //build a new array that adds the latest checkin to each senior
-          const seniorsWithLatestCheckin = caregiverConnections.map((connection) => {
+          const seniorsWithLatestCheckin = connectionsData.map((connection) => {
             //get all checkins for this senior
             const seniorCheckins = checkinsData.filter((checkin) => {
               return (
