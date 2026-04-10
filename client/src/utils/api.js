@@ -15,17 +15,19 @@ export function clearAuthToken() {
 export default async function api(path, { method = "GET", body, headers = {}, ...rest } = {}) {
   const token = authToken || null;
 
+  const isFormData = body instanceof FormData;
+
   const opts = {
     method,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...headers,
     },
     ...rest,
   };
 
   if (body) {
-    opts.body = JSON.stringify(body);
+    opts.body = isFormData ? body : JSON.stringify(body);
   }
 
   if (token) {

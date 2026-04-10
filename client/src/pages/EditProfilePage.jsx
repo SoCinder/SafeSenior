@@ -4,6 +4,7 @@ import api from "../utils/api";
 import API_BASE_URL from "../config";
 import { useAuth } from "../context/AuthContext";
 
+
 export default function EditProfilePage() {
   const [user, setUser] = useState(null);
   const [form, setForm] = useState({});
@@ -11,7 +12,7 @@ export default function EditProfilePage() {
   const [pictureFile, setPictureFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
-  const { user: authUser, token, updateUser, refreshAvatar } = useAuth();
+  const { user: authUser, updateUser, refreshAvatar } = useAuth();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -58,13 +59,12 @@ export default function EditProfilePage() {
       const formData = new FormData();
       formData.append("profilePicture", pictureFile);
 
-      const res = await fetch(`${API_BASE_URL}/api/users/${user._id}/profile-picture`, {
+      const { ok } = await api(`/api/users/${user._id}/profile-picture`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Upload failed");
+      if (!ok) throw new Error("Upload failed");
       setPictureFile(null);
       refreshAvatar();
     } catch (error) {
