@@ -52,6 +52,11 @@
   cursor: pointer;
 }
 
+.btn-edit {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
 .loading {
   padding: 20px;
 }
