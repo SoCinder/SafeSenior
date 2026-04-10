@@ -17,6 +17,7 @@ import DailyCheckinPage from "./pages/DailyCheckinPage";
 import AlertsPage from "./pages/AlertsPage";
 import AccountInactivePage from "./pages/AccountInactivePage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 function ProtectedRoute({ children, allowedRoles }) {
   const { user, token } = useAuth();
@@ -66,6 +67,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Senior", "Caregiver", "Admin"]}>
               <EditProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile/change-password"
+          element={
+            <ProtectedRoute allowedRoles={["Senior", "Caregiver", "Admin"]}>
+              <ChangePasswordPage />
             </ProtectedRoute>
           }
         />

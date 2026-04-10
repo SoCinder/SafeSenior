@@ -103,6 +103,14 @@ export default function ProfilePage() {
       </button>
 
       <button
+        onClick={() => navigate("/profile/change-password")}
+        style={{ width: "100%", padding: "10px", marginBottom: "8px", cursor: "pointer",
+          background: "#fff", color: "#3949ab", border: "1px solid #3949ab", borderRadius: "6px", fontSize: "15px" }}
+      >
+        Change Password
+      </button>
+
+      <button
         onClick={handleLogout}
         style={{ width: "100%", padding: "10px", cursor: "pointer",
           background: "#fff", color: "#d32f2f", border: "1px solid #d32f2f", borderRadius: "6px", fontSize: "15px" }}
