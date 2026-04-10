@@ -76,15 +76,17 @@ function MySeniorsPage() {
   }, []);
 
   return (
-    <div>
-      <h1>My Seniors</h1>
+    <div className="page">
+      <div className="header">
+        <h1>My Seniors</h1>
+      </div>
 
-      {loading && <p>Loading seniors...</p>}
+      {loading && <p className="message">Loading seniors...</p>}
 
-      {error && <p>{error}</p>}
+      {error && <p className="message">{error}</p>}
 
       {!loading && !error && seniorList.length === 0 && (
-        <p>No seniors found.</p>
+        <p className="message">No seniors found.</p>
       )}
 
       {!loading &&
@@ -92,12 +94,7 @@ function MySeniorsPage() {
         seniorList.map((item) => (
           <div
             key={item.connectionId}
-            style={{
-              border: "1px solid white",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "8px",
-            }}
+            className="card"
           >
             <p>
               <strong>Name:</strong> {item.senior.fullName}

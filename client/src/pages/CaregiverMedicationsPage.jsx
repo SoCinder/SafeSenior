@@ -10,6 +10,7 @@ export default function CaregiverMedicationsPage() {
   const [error, setError] = useState("");
 
   const [open, setOpen] = useState(false);
+  const [selectedMedication, setSelectedMedication] = useState(null);
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const caregiverId = user._id || user.id;
@@ -75,15 +76,19 @@ export default function CaregiverMedicationsPage() {
     }
   };
 
+  const openEdit = (med) => {
+    setSelectedMedication(med);
+    setOpen(true);
+  };
+
   // delete medication
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this medication?")) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/medications/${id}`,
-        { method: "DELETE" },
-      );
+      const response = await fetch(`${API_BASE_URL}/api/medications/${id}`, {
+        method: "DELETE",
+      });
 
       if (response.ok) {
         fetchMedications();
@@ -95,9 +100,34 @@ export default function CaregiverMedicationsPage() {
     }
   };
 
-  // create new medication
+  // create new medication or edit
   const handleSubmit = async (formData) => {
     try {
+      //edit existing
+      if (selectedMedication) {
+        const response = await fetch(
+          `${API_BASE_URL}/api/medications/${selectedMedication._id}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          },
+        );
+
+        if (response.ok) {
+          setOpen(false);
+          setSelectedMedication(null);
+          fetchMedications();
+        } else {
+          alert("Failed to update medication");
+        }
+
+        return;
+      }
+
+      //create new medication
       const response = await fetch(`${API_BASE_URL}/api/medications`, {
         method: "POST",
         headers: {
@@ -140,7 +170,13 @@ export default function CaregiverMedicationsPage() {
       {error && <div className="error">{error}</div>}
 
       <div className="top">
-        <button className="btn" onClick={() => setOpen(true)}>
+        <button
+          className="btn"
+          onClick={() => {
+            setSelectedMedication(null);
+            setOpen(true);
+          }}
+        >
           Add Medication
         </button>
       </div>
@@ -182,9 +218,11 @@ export default function CaregiverMedicationsPage() {
                     ))}
                   </td>
                   <td>
+                    <button className="btn-edit" onClick={() => openEdit(med)}>
+                      Edit
+                    </button>
                     <button
-                      className="btn-delete"
-                      onClick={() => handleDelete(med._id)}
+                      className="btn-delete" onClick={() => handleDelete(med._id)}
                     >
                       Delete
                     </button>
@@ -199,8 +237,12 @@ export default function CaregiverMedicationsPage() {
       <MedicationModal
         isOpen={open}
         connections={connections}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          setSelectedMedication(null);
+        }}
         onSubmit={handleSubmit}
+        initialData={selectedMedication}
       />
     </div>
   );

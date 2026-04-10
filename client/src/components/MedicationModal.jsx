@@ -6,6 +6,7 @@ export default function MedicationModal({
   connections,
   onClose,
   onSubmit,
+  initialData,
 }) {
   const [formData, setFormData] = useState({
     seniorId: "",
@@ -19,17 +20,31 @@ export default function MedicationModal({
 
   useEffect(() => {
     if (isOpen) {
-      setFormData({
-        seniorId: "",
-        name: "",
-        dose: "",
-        date: "",
-        duration: "",
-        instructions: "",
-        dailyReminders: [{ time: "" }],
-      });
+      if (initialData) {
+        setFormData({
+          seniorId: initialData.seniorId?._id || initialData.seniorId,
+          name: initialData.name,
+          dose: initialData.dose,
+          date: new Date(initialData.date).toISOString().split("T")[0],
+          duration: initialData.duration,
+          instructions: initialData.instructions,
+          dailyReminders: initialData.dailyReminders.map((r) => ({
+            time: r.time,
+          })),
+        });
+      } else {
+        setFormData({
+          seniorId: "",
+          name: "",
+          dose: "",
+          date: "",
+          duration: "",
+          instructions: "",
+          dailyReminders: [{ time: "" }],
+        });
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -158,7 +173,7 @@ export default function MedicationModal({
               Cancel
             </button>
             <button type="submit" className="btn">
-              Save
+              {initialData ? "Update" : "Save"}
             </button>
           </div>
         </form>

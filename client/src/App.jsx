@@ -10,6 +10,7 @@ import CaregiverPage from "./pages/CaregiverPage";
 import AdminPage from "./pages/AdminPage";
 import SeniorMedicationsPage from "./pages/SeniorMedicationsPage";
 import CaregiverMedicationsPage from "./pages/CaregiverMedicationsPage";
+import SOSPage from "./pages/SOSPage";
 import CheckinsPage from "./pages/CheckinsPage";
 import AlertsPage from "./pages/AlertsPage";
 
@@ -106,7 +107,7 @@ function App() {
         <Route
           path="/checkins"
           element={
-            <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
+            <ProtectedRoute allowedRoles={["Senior"]}>
               <CheckinsPage />
             </ProtectedRoute>
           }
@@ -117,6 +118,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Senior", "Caregiver"]}>
               <AlertsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/sos"
+          element={
+            <ProtectedRoute allowedRoles={["Senior"]}>
+              <SOSPage />
             </ProtectedRoute>
           }
         />

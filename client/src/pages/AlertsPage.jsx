@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../config";
+import "../pages/AlertsPage.css";
 
 function AlertsPage() {
   //store the list of alerts
@@ -12,7 +13,11 @@ function AlertsPage() {
   const [error, setError] = useState("");
 
   //test caregiver Angela Underwood
-  const caregiverId = "69b3600a3138d9d1e0de7019";
+  //const caregiverId = "69b3600a3138d9d1e0de7019";
+
+  //get logged in caregiver
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const caregiverId = user._id || user.id;
 
   //load alerts when the page opens
   useEffect(() => {
@@ -24,10 +29,7 @@ function AlertsPage() {
         if (response.ok) {
           //only keep alerts for this caregiver
           const filteredAlerts = data.filter((alert) => {
-            return (
-              alert.caregiverId &&
-              alert.caregiverId._id === caregiverId
-            );
+            return alert.caregiverId && alert.caregiverId._id === caregiverId;
           });
 
           setAlerts(filteredAlerts);
@@ -46,29 +48,23 @@ function AlertsPage() {
   }, []);
 
   return (
-    <div>
-      <h1>Notifications / Alerts</h1>
+    <div className="page">
+      <div className="header">
+        <h1>Notifications / Alerts</h1>
+      </div>
 
-      {loading && <p>Loading alerts...</p>}
+      {loading && <p className="message">Loading alerts...</p>}
 
-      {error && <p>{error}</p>}
+      {error && <p className="message">{error}</p>}
 
       {!loading && !error && alerts.length === 0 && (
-        <p>No alerts found.</p>
+        <p className="message">No alerts found.</p>
       )}
 
       {!loading &&
         !error &&
         alerts.map((alert) => (
-          <div
-            key={alert._id}
-            style={{
-              border: "1px solid white",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "8px",
-            }}
-          >
+          <div key={alert._id} className="message" data-type={alert.type}>
             <p>
               <strong>Senior:</strong> {alert.seniorId.fullName}
             </p>

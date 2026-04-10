@@ -11,6 +11,10 @@ function DailyCheckinPage() {
   //store a message for the user
   const [message, setMessage] = useState("");
 
+   //get logged in senior
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const seniorId = user._id || user.id;
+  
   //handle form submission
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -56,10 +60,12 @@ function DailyCheckinPage() {
   };
 
   return (
-    <div>
-      <h1>Daily Check-In</h1>
+    <div className="page">
+      <div className="header">
+        <h1>Daily Check-In</h1>
+      </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="card">
         <div>
           <p>How are you feeling today?</p>
 
@@ -99,7 +105,7 @@ function DailyCheckinPage() {
         <button type="submit">Submit Check-In</button>
       </form>
 
-      <p>{message}</p>
+      <p className="message">{message}</p>
     </div>
   );
 }

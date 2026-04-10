@@ -9,6 +9,83 @@ function SeniorMedicationsPage() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = user._id || user.id;
 
+  const handleMissed = async (medication, reminderIndex) => {
+    try {
+      const alertMessage = `${medication.name} was missed at ${medication.dailyReminders[reminderIndex].time}`;
+
+      const alertsResponse = await fetch(`${API_BASE_URL}/api/alerts`);
+      const alertsData = await alertsResponse.json();
+
+      const alreadyExists = alertsData.some((alert) => {
+        return (
+          alert.type === "missed_medication" &&
+          alert.message === alertMessage &&
+          (alert.seniorId?._id === (medication.seniorId._id || medication.seniorId) || alert.seniorId === (medication.seniorId._id || medication.seniorId)) &&
+          (alert.caregiverId?._id === (medication.caregiverId._id || medication.caregiverId) || alert.caregiverId === (medication.caregiverId._id || medication.caregiverId))
+        );
+      });
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/medications/${medication._id}/reminders/${reminderIndex}/missed`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        if (!alreadyExists) {
+          await fetch(`${API_BASE_URL}/api/alerts`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              seniorId: medication.seniorId._id || medication.seniorId,
+              caregiverId: medication.caregiverId._id || medication.caregiverId,
+              type: "missed_medication",
+              message: alertMessage,
+              priority: "high",
+              isRead: false,
+            }),
+          });
+        }
+      } else {
+        setMessage(data.message || "Failed to update medication");
+      }
+    } catch {
+      setMessage("Error updating medication");
+    }
+  };
+
+  const checkMissedMedications = async (medicationsList) => {
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0, 5);
+    const today = now.toISOString().split("T")[0];
+
+    for (const medication of medicationsList) {
+      const medicationDate = new Date(medication.date)
+        .toISOString()
+        .split("T")[0];
+
+      for (let index = 0; index < medication.dailyReminders.length; index++) {
+        const reminder = medication.dailyReminders[index];
+
+        if (
+          reminder.status === "pending" &&
+          (medicationDate < today ||
+            (medicationDate === today && reminder.time < currentTime))
+        ) {
+          await handleMissed(medication, index);
+        }
+      }
+    }
+  };
+
   const fetchMedications = async () => {
     if (!userId) {
       setMessage("User ID not found");
@@ -23,7 +100,19 @@ function SeniorMedicationsPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setMedications(data);
+        await checkMissedMedications(data);
+
+        const refreshResponse = await fetch(
+          `${API_BASE_URL}/api/medications/senior/${userId}`,
+        );
+
+        const refreshData = await refreshResponse.json();
+
+        if (refreshResponse.ok) {
+          setMedications(refreshData);
+        } else {
+          setMedications(data);
+        }
       } else {
         setMessage(data.message || "Failed to load medications");
       }
@@ -106,6 +195,8 @@ function SeniorMedicationsPage() {
                     <td>
                       {reminder.status === "taken" ? (
                         <span>Taken</span>
+                      ) : reminder.status === "missed" ? (
+                        <span>Missed</span>
                       ) : (
                         <button
                           className="btn"

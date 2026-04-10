@@ -9,6 +9,7 @@ const {
   createMedication,
   updateMedication,
   confirmMedicationTaken,
+  confirmMedicationMissed,
   deleteMedication,
 } = require("../controllers/medicationController");
 
@@ -29,6 +30,9 @@ router.put("/:id", updateMedication);
 
 //mark one reminder as taken
 router.put("/:id/reminders/:reminderIndex/taken", confirmMedicationTaken);
+
+//mark one reminder as missed
+router.put("/:id/reminders/:reminderIndex/missed", confirmMedicationMissed);
 
 //delete medication
 router.delete("/:id", deleteMedication);
