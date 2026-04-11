@@ -28,6 +28,11 @@
   border-color: orange;
 }
 
+.message[data-type="taken_medication"] {
+  background-color: #e8f7e8;
+  border-color: #8ac78a;
+}
+
 .message[data-type="missed_checkin"] {
   background-color: #e6f7ff;
   border-color: blue;
