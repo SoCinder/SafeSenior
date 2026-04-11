@@ -3,33 +3,22 @@ import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
 
 function DailyCheckinPage() {
-  //store the selected check-in status
   const [status, setStatus] = useState("");
-
-  //store the optional notes
   const [notes, setNotes] = useState("");
-
-  //store a message for the user
   const [message, setMessage] = useState("");
 
-  // get auth context
   const { user, token } = useAuth();
   const seniorId = user?._id || user?.id;
-  
-  //handle form submission
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    //simple check to make sure a status was selected
     if (!status) {
       setMessage("Please select a check in status.");
       return;
     }
 
     try {
-      // token from AuthContext
-
-      //send the check-in data to the backend
       const { ok, data } = await api("/api/checkins", {
         method: "POST",
         body: {
@@ -38,8 +27,29 @@ function DailyCheckinPage() {
         },
       });
 
-      //if the request worked
       if (ok) {
+        const alertsResult = await api("/api/alerts");
+
+        if (alertsResult.ok && Array.isArray(alertsResult.data)) {
+          const requestAlerts = alertsResult.data.filter((alert) => {
+            const alertSeniorId = alert.seniorId?._id || alert.seniorId;
+            return (
+              alert.type === "checkin_request" &&
+              alertSeniorId === seniorId &&
+              !alert.isRead
+            );
+          });
+
+          for (const alert of requestAlerts) {
+            await api(`/api/alerts/${alert._id}`, {
+              method: "PUT",
+              body: {
+                isRead: true,
+              },
+            });
+          }
+        }
+
         setMessage("Daily check in submitted successfully.");
         setStatus("");
         setNotes("");
@@ -61,17 +71,11 @@ function DailyCheckinPage() {
         <div>
           <p>How are you feeling today?</p>
 
-          <button
-            type="button"
-            onClick={() => setStatus("All Good")}
-          >
+          <button type="button" onClick={() => setStatus("All Good")}>
             All Good
           </button>
 
-          <button
-            type="button"
-            onClick={() => setStatus("Not Feeling Good")}
-          >
+          <button type="button" onClick={() => setStatus("Not Feeling Good")}>
             Not Feeling Good
           </button>
         </div>

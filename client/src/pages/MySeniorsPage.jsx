@@ -4,19 +4,62 @@ import { useAuth } from "../context/AuthContext";
 import UserAvatar from "../components/UserAvatar";
 
 function MySeniorsPage() {
-  //store the list of seniors with their latest checkin
   const [seniorList, setSeniorList] = useState([]);
-
-  //store loading state
   const [loading, setLoading] = useState(true);
-
-  //store error message
   const [error, setError] = useState("");
 
-  const { token } = useAuth();
+  const { user, token } = useAuth();
 
+  const handleSendCheckinRequest = async (senior) => {
+    try {
+      const caregiverId = user?._id || user?.id;
 
-  //load seniors and checkins when the page opens
+      const { ok: alertsOk, data: alertsData } = await api("/api/alerts");
+
+      if (!alertsOk) {
+        alert("Failed to check existing alerts.");
+        return;
+      }
+
+      const alreadyExists = alertsData.some((alert) => {
+        const alertSeniorId = alert.seniorId?._id || alert.seniorId;
+        const alertCaregiverId = alert.caregiverId?._id || alert.caregiverId;
+
+        return (
+          alert.type === "checkin_request" &&
+          alertSeniorId === senior._id &&
+          alertCaregiverId === caregiverId &&
+          !alert.isRead
+        );
+      });
+
+      if (alreadyExists) {
+        alert("A check-in request is already active for this senior.");
+        return;
+      }
+
+      const { ok } = await api("/api/alerts", {
+        method: "POST",
+        body: {
+          seniorId: senior._id,
+          caregiverId: caregiverId,
+          type: "checkin_request",
+          message: `${user.fullName} would like to check in with you. Please reply.`,
+          priority: "medium",
+          isRead: false,
+        },
+      });
+
+      if (ok) {
+        alert("Check-in request sent.");
+      } else {
+        alert("Failed to send check-in request.");
+      }
+    } catch {
+      alert("Failed to send check-in request.");
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -25,12 +68,8 @@ function MySeniorsPage() {
         const checkinResult = await api("/api/checkins");
         const checkinsData = checkinResult.data;
 
-        //make sure both requests worked
         if (connResult.ok && checkinResult.ok) {
-
-          //build a new array that adds the latest checkin to each senior
           const seniorsWithLatestCheckin = connectionsData.map((connection) => {
-            //get all checkins for this senior
             const seniorCheckins = checkinsData.filter((checkin) => {
               return (
                 checkin.seniorId &&
@@ -38,15 +77,13 @@ function MySeniorsPage() {
               );
             });
 
-            //sort the checkins from newest to oldest
             seniorCheckins.sort((a, b) => {
               return new Date(b.submittedAt) - new Date(a.submittedAt);
             });
 
-            //get the newest checkin, or null if there are none
-            const latestCheckin = seniorCheckins.length > 0 ? seniorCheckins[0] : null;
+            const latestCheckin =
+              seniorCheckins.length > 0 ? seniorCheckins[0] : null;
 
-            //return one object containing the senior and latest checkin
             return {
               connectionId: connection._id,
               senior: connection.seniorId,
@@ -54,7 +91,6 @@ function MySeniorsPage() {
             };
           });
 
-          //save the final result into state
           setSeniorList(seniorsWithLatestCheckin);
         } else {
           setError("Failed to load seniors or check-ins.");
@@ -65,7 +101,7 @@ function MySeniorsPage() {
         setLoading(false);
       }
     };
-    
+
     fetchData();
   }, []);
 
@@ -86,12 +122,14 @@ function MySeniorsPage() {
       {!loading &&
         !error &&
         seniorList.map((item) => (
-          <div
-            key={item.connectionId}
-            className="card"
-          >
+          <div key={item.connectionId} className="card">
             <p>
-              <UserAvatar userId={item.senior._id} fullName={item.senior.fullName} size={36} style={{ marginRight: 8 }} />
+              <UserAvatar
+                userId={item.senior._id}
+                fullName={item.senior.fullName}
+                size={36}
+                style={{ marginRight: 8 }}
+              />
               <strong>Name:</strong> {item.senior.fullName}
             </p>
 
@@ -106,6 +144,13 @@ function MySeniorsPage() {
             <p>
               <strong>Role:</strong> {item.senior.role}
             </p>
+
+            <button
+              className="btn"
+              onClick={() => handleSendCheckinRequest(item.senior)}
+            >
+              Send Check-In Request
+            </button>
 
             <hr />
 
