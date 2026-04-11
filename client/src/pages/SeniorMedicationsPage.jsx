@@ -12,39 +12,12 @@ function SeniorMedicationsPage() {
 
   const handleMissed = async (medication, reminderIndex) => {
     try {
-      const alertMessage = `${medication.name} was missed at ${medication.dailyReminders[reminderIndex].time}`;
-
-      const { ok: alertsOk, data: alertsData } = await api("/api/alerts");
-
-      const alreadyExists = (alertsOk ? alertsData : []).some((alert) => {
-        return (
-          alert.type === "missed_medication" &&
-          alert.message === alertMessage &&
-          (alert.seniorId?._id === (medication.seniorId._id || medication.seniorId) || alert.seniorId === (medication.seniorId._id || medication.seniorId)) &&
-          (alert.caregiverId?._id === (medication.caregiverId._id || medication.caregiverId) || alert.caregiverId === (medication.caregiverId._id || medication.caregiverId))
-        );
-      });
-
       const { ok, data } = await api(
         `/api/medications/${medication._id}/reminders/${reminderIndex}/missed`,
         { method: "PUT" },
       );
 
-      if (ok) {
-        if (!alreadyExists) {
-          await api("/api/alerts", {
-            method: "POST",
-            body: {
-              seniorId: medication.seniorId._id || medication.seniorId,
-              caregiverId: medication.caregiverId._id || medication.caregiverId,
-              type: "missed_medication",
-              message: alertMessage,
-              priority: "high",
-              isRead: false,
-            },
-          });
-        }
-      } else {
+      if (!ok) {
         setMessage(data?.message || "Failed to update medication");
       }
     } catch {
@@ -54,7 +27,6 @@ function SeniorMedicationsPage() {
 
   const checkMissedMedications = async (medicationsList) => {
     const now = new Date();
-    const currentTime = now.toTimeString().slice(0, 5);
     const today = now.toISOString().split("T")[0];
 
     for (const medication of medicationsList) {
@@ -65,12 +37,30 @@ function SeniorMedicationsPage() {
       for (let index = 0; index < medication.dailyReminders.length; index++) {
         const reminder = medication.dailyReminders[index];
 
-        if (
-          reminder.status === "pending" &&
-          (medicationDate < today ||
-            (medicationDate === today && reminder.time < currentTime))
-        ) {
+        // only process reminders that are still pending
+        if (reminder.status !== "pending") {
+          continue;
+        }
+
+        // if medication date is before today, mark as missed
+        if (medicationDate < today) {
           await handleMissed(medication, index);
+          continue;
+        }
+
+        // only check today's reminders for the 2-hour grace period
+        if (medicationDate === today) {
+          const [hours, minutes] = reminder.time.split(":").map(Number);
+
+          const reminderDateTime = new Date();
+          reminderDateTime.setHours(hours, minutes, 0, 0);
+
+          const diffInMinutes = (now - reminderDateTime) / 60000;
+
+          // only mark as missed if more than 2 hours late
+          if (diffInMinutes > 120) {
+            await handleMissed(medication, index);
+          }
         }
       }
     }
@@ -120,6 +110,7 @@ function SeniorMedicationsPage() {
       if (ok) {
         setMessage("Medication marked as taken");
         fetchMedications();
+        window.dispatchEvent(new Event("medicationsUpdated"));
       } else {
         setMessage(data?.message || "Failed to update medication");
       }

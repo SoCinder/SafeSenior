@@ -1,0 +1,29 @@
+.checkin-popup {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: white;
+  border: 2px solid #f0ad4e;
+  padding: 15px;
+  border-radius: 8px;
+  z-index: 1000;
+  width: 280px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.checkin-popup h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.checkin-popup-item {
+  margin-bottom: 8px;
+}
+
+.checkin-popup-item p {
+  margin: 0;
+}
+
+.checkin-popup-btn {
+  margin-top: 10px;
+}

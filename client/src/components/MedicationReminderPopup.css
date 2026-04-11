@@ -1,0 +1,29 @@
+.reminder-popup {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  border: 2px solid #ccc;
+  padding: 15px;
+  border-radius: 8px;
+  z-index: 1000;
+  width: 280px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.reminder-popup h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.reminder-item {
+  margin-bottom: 8px;
+}
+
+.reminder-item p {
+  margin: 0;
+}
+
+.reminder-btn {
+  margin-top: 10px;
+}

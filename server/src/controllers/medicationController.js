@@ -1,5 +1,7 @@
 const Medication = require("../models/Medication");
 const Connection = require("../models/Connection");
+const Alert = require("../models/Alert"); // add at top of file
+
 
 //get all medications
 const getAllMedications = async (req, res) => {
@@ -145,7 +147,7 @@ const confirmMedicationTaken = async (req, res) => {
     if (!medication) {
       return res.status(404).json({ message: "Medication not found" });
     }
-    // connection check for granted permissions
+
     const connection = await Connection.findOne({
       seniorId: medication.seniorId,
       caregiverId: medication.caregiverId,
@@ -165,10 +167,24 @@ const confirmMedicationTaken = async (req, res) => {
       return res.status(404).json({ message: "Reminder not found" });
     }
 
+    // mark as taken
     reminder.status = "taken";
     reminder.note = req.body.note || "";
 
     await medication.save();
+
+    // create alert
+    const todayDate = new Date().toLocaleDateString();
+    const currentTime = new Date().toTimeString().slice(0, 5);
+
+    await Alert.create({
+      seniorId: medication.seniorId,
+      caregiverId: medication.caregiverId,
+      type: "taken_medication",
+      message: `${medication.name} was taken on ${todayDate} at ${currentTime}`,
+      priority: "low",
+      isRead: false,
+    });
 
     res.status(200).json(medication);
   } catch (error) {
@@ -204,9 +220,22 @@ const confirmMedicationMissed = async (req, res) => {
       return res.status(404).json({ message: "Reminder not found" });
     }
 
+    // mark as missed
     reminder.status = "missed";
 
     await medication.save();
+
+    // create alert
+    const todayDate = new Date().toLocaleDateString();
+
+    await Alert.create({
+      seniorId: medication.seniorId,
+      caregiverId: medication.caregiverId,
+      type: "missed_medication",
+      message: `${medication.name} was missed on ${todayDate} at ${reminder.time}`,
+      priority: "high",
+      isRead: false,
+    });
 
     res.status(200).json(medication);
   } catch (error) {
