@@ -22,6 +22,7 @@ import AccountInactivePage from "./pages/AccountInactivePage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import LinkUsersPage from "./pages/LinkUsersPage";
 import CheckinAlertPopup from "./components/CheckinAlertPopup";
+import CheckinRequestPopup from "./components/CheckinRequestPopup";
 
 /* Protect routes so only allowed roles can access them */
 function ProtectedRoute({ children, allowedRoles }) {
@@ -108,6 +109,7 @@ function App() {
   const [reminderItems, setReminderItems] = useState([]);
   const [activePopupGroup, setActivePopupGroup] = useState([]);
   const [checkinAlertItems, setCheckinAlertItems] = useState([]);
+  const [checkinRequests, setCheckinRequests] = useState([]);
 
   /* Check medication reminders for the senior and control popup logic */
   const checkMedicationReminders = async () => {
@@ -346,6 +348,39 @@ const checkMissedCheckins = async () => {
   }
 };
 
+/* Check for caregiver check-in requests for the senior */
+const checkCheckinRequests = async () => {
+  if (!user || user.role !== "Senior") {
+    setCheckinRequests([]);
+    return;
+  }
+
+  try {
+    const userId = user._id || user.id;
+
+    const { ok, data } = await api("/api/alerts");
+
+    if (!ok || !Array.isArray(data)) {
+      setCheckinRequests([]);
+      return;
+    }
+
+    const requests = data.filter((alert) => {
+      const seniorId = alert.seniorId?._id || alert.seniorId;
+
+      return (
+        alert.type === "checkin_request" &&
+        seniorId === userId &&
+        !alert.isRead
+      );
+    });
+
+    setCheckinRequests(requests);
+  } catch {
+    setCheckinRequests([]);
+  }
+};
+
   /* Run reminder checks on login and every minute */
   useEffect(() => {
     if (!user || user.role !== "Senior") {
@@ -399,12 +434,28 @@ const checkMissedCheckins = async () => {
     };
   }, [user]);
 
+  useEffect(() => {
+    if (!user || user.role !== "Senior") return;
+
+    checkCheckinRequests();
+
+    const intervalId = setInterval(() => {
+      checkCheckinRequests();
+    }, 60000);
+
+    return () => clearInterval(intervalId);
+  }, [user]);
+
   return (
     <div className="app-shell">
       {!hideNavbar && <Navbar />}
 
       {user?.role === "Senior" && (
         <MedicationReminderPopup reminders={reminderItems} />
+      )}
+
+      {user?.role === "Senior" && (
+        <CheckinRequestPopup requests={checkinRequests} />
       )}
 
       {user?.role === "Caregiver" && (

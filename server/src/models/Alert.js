@@ -16,7 +16,7 @@ const alertSchema = new mongoose.Schema(
 
     type: {
         type: String,
-        enum: ["sos", "missed_medication", "taken_medication", "missed_checkin"],
+        enum: ["sos", "missed_medication", "taken_medication", "missed_checkin", "checkin_request"],
         required: true
     },
 
