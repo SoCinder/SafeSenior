@@ -51,7 +51,7 @@ const connectionSchema = new mongoose.Schema(
 
         manageMedications: {
             type: Boolean,
-            default: false
+            default: true
         }
     }
 },
