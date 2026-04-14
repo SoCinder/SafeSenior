@@ -25,7 +25,7 @@ export default function MedicationModal({
           seniorId: initialData.seniorId?._id || initialData.seniorId,
           name: initialData.name,
           dose: initialData.dose,
-          date: new Date(initialData.date).toISOString().split("T")[0],
+          date: initialData.date ? initialData.date.split("T")[0] : "",
           duration: initialData.duration,
           instructions: initialData.instructions,
           dailyReminders: initialData.dailyReminders.map((r) => ({

@@ -1,0 +1,65 @@
+.page {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 0 16px;
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #3949ab;
+}
+
+/* Card */
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.card p {
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+/* SOS Button */
+.btn {
+  background-color: #dc3545;
+  color: #fff;
+  font-size: 28px;
+  font-weight: bold;
+  padding: 25px 45px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn:hover {
+  background-color: #b52a3a;
+  transform: scale(1.05);
+}
+
+/* Message */
+.message {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2e7d32; /* default green for success */
+}
+
+.message.error {
+  color: #c62828;
+}
