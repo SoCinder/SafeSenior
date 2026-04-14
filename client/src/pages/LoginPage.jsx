@@ -1,56 +1,92 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("error");
+    const [emailError, setEmailError] = useState(false);
+    const [passwordError, setPasswordError] = useState(false);
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+
+    useEffect(() => {
+      // If navigated from register, autofill credentials
+      if (location?.state) {
+        const { email: e, password: p } = location.state;
+        if (e) setEmail(e);
+        if (p) setPassword(p);
+      }
+    }, [location]);
+
+    const clearErrors = () => {
+      setMessage("");
+      setMessageType("error");
+      setEmailError(false);
+      setPasswordError(false);
+    };
 
     const handleLogin = async (e) => {
         e.preventDefault();
+        setEmailError(false);
+        setPasswordError(false);
+
+        if (!email.trim()) {
+            setEmailError(true);
+            setMessage("Please enter your email address");
+            return;
+        }
+
+        if (!password) {
+            setPasswordError(true);
+            setMessage("Please enter your password");
+            return;
+        }
 
         try {
-            const res = await fetch("http://localhost:5000/api/auth/login", {
+            const { ok, status, data } = await api("/api/auth/login", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    email,
-                    password,
-                }),
+                body: { email: email.trim(), password },
             });
 
-            const data = await res.json();
-
-            if (!res.ok) {
-                setMessage(data.message || "Login failed");
+            if (!ok) {
+                if (status === 403) {
+                    navigate("/account-inactive");
+                    return;
+                }
+                const msg = data?.message || "Login failed";
+                if (msg.toLowerCase().includes("invalid credentials")) {
+                    setEmailError(true);
+                    setPasswordError(true);
+                    setMessage("Incorrect email or password. Please try again.");
+                } else {
+                    setMessage(msg);
+                }
                 return;
             }
 
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(data.user));
-
-            setMessage("Login successful");
-
-            console.log("User:", data.user);
-            console.log("Token:", data.token);
-
-            if (data.user.role === "Senior") {
-              navigate("/Senior");
-            } else if (data.user.role === "Caregiver"){
-              navigate("/Caregiver");
-            } else if (data.user.role === "Admin"){
-              navigate("/Admin");
-            }
+            // persist auth via AuthContext
+            login(data.user, data.token);
+            navigate("/");
 
         } catch (error) {
             console.error(error);
-            setMessage("Server error");
+            setMessage("Unable to connect to the server. Please try again later.");
         }
     };
+
+    const inputStyle = (hasError) => ({
+        width: "100%",
+        padding: "8px",
+        border: hasError ? "2px solid #e74c3c" : "1px solid #ccc",
+        borderRadius: "4px",
+        outline: "none",
+    });
 
     return (
   <div
@@ -76,15 +112,30 @@ export default function LoginPage() {
     >
       <h2 style={{ textAlign: "center" }}>SafeSenior Login</h2>
 
+      {message && (
+        <div style={{
+          marginBottom: "15px",
+          padding: "10px",
+          borderRadius: "4px",
+          textAlign: "center",
+          fontSize: "14px",
+          backgroundColor: messageType === "success" ? "#e8f5e9" : "#fdecea",
+          color: messageType === "success" ? "#2e7d32" : "#c62828",
+          border: `1px solid ${messageType === "success" ? "#a5d6a7" : "#ef9a9a"}`,
+        }}>
+          {message}
+        </div>
+      )}
+
       <form onSubmit={handleLogin}>
         <div style={{ marginBottom: "10px" }}>
           <label>Email</label>
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); setEmailError(false); }}
             required
-            style={{ width: "100%", padding: "8px" }}
+            style={inputStyle(emailError)}
           />
         </div>
 
@@ -93,9 +144,9 @@ export default function LoginPage() {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => { setPassword(e.target.value); setPasswordError(false); }}
             required
-            style={{ width: "100%", padding: "8px" }}
+            style={inputStyle(passwordError)}
           />
         </div>
 
@@ -111,11 +162,11 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {message && (
-  <p style={{ marginTop: "15px", color: "red", textAlign: "center" }}>
-    {message}
-  </p>
-)}
+<p style={{ marginTop: "10px", textAlign: "center" }}>
+  <Link to="/forgot-password" style={{ color: "#0077cc", textDecoration: "underline", fontSize: "14px" }}>
+    Forgot Password?
+  </Link>
+</p>
 
 <p style={{ marginTop: "20px", textAlign: "center" }}>
     Don't have an account?{" "}

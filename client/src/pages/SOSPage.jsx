@@ -1,20 +1,19 @@
 import { useState } from "react";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function SOSPage() {
   const [message, setMessage] = useState("");
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const seniorId = user._id || user.id;
+  const { user } = useAuth();
+  const seniorId = user?._id || user?.id;
 
   const handleSOS = async () => {
     try {
       // get all connections
-      const connectionsResponse = await fetch(
-        "http://localhost:5000/api/connections",
-      );
-      const connectionsData = await connectionsResponse.json();
+      const { ok: connOk, data: connectionsData } = await api("/api/connections");
 
-      if (!connectionsResponse.ok) {
+      if (!connOk) {
         setMessage("Failed to load caregivers.");
         return;
       }
@@ -37,26 +36,22 @@ function SOSPage() {
 
       // send one alert to each caregiver
       for (const connection of myCaregivers) {
-        await fetch("http://localhost:5000/api/alerts", {
+        await api("/api/alerts", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+          body: {
             seniorId: seniorId,
             caregiverId: connection.caregiverId._id || connection.caregiverId,
             type: "sos",
             message: "Emergency SOS alert triggered by senior.",
             priority: "urgent",
             isRead: false,
-          }),
+          },
         });
       }
 
       setMessage("SOS alert sent to caregiver(s).");
     } catch (error) {
       setMessage("Error sending SOS alert.");
-      console.log(error);
     }
   };
 

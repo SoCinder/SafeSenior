@@ -1,183 +1,181 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 function MySeniorsPage() {
   const [seniorList, setSeniorList] = useState([]);
-  const [pendingList, setPendingList] = useState([]);
-  const [allSeniors, setAllSeniors] = useState([]);
-  const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sending, setSending] = useState(null);
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const caregiverId = user._id || user.id;
+  const { user, token } = useAuth();
 
-  useEffect(() => {
-    fetchData();
-    // Re-fetch every 30 seconds so new senior check-ins appear automatically
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchData = async () => {
-    setLoading(true);
+  const handleSendCheckinRequest = async (senior) => {
     try {
-      const [connRes, checkinRes, usersRes] = await Promise.all([
-        fetch("http://localhost:5000/api/connections"),
-        fetch("http://localhost:5000/api/checkins"),
-        fetch("http://localhost:5000/api/users"),
-      ]);
-      const connectionsData = await connRes.json();
-      const checkinsData = await checkinRes.json();
-      const usersData = await usersRes.json();
+      const caregiverId = user?._id || user?.id;
 
-      if (connRes.ok && checkinRes.ok && usersRes.ok) {
-        setConnections(connectionsData);
+      const { ok: alertsOk, data: alertsData } = await api("/api/alerts");
 
-        const mine = connectionsData.filter((c) => {
-          const cgId = c.caregiverId?._id || c.caregiverId;
-          return cgId === caregiverId;
-        });
-
-        const accepted = mine.filter((c) => c.status === "accepted");
-        const pending = mine.filter((c) => c.status === "pending");
-
-        const seniorsWithCheckin = accepted.map((connection) => {
-          const seniorCheckins = checkinsData.filter(
-            (ch) => ch.seniorId && ch.seniorId._id === connection.seniorId._id
-          );
-          seniorCheckins.sort(
-            (a, b) => new Date(b.submittedAt) - new Date(a.submittedAt)
-          );
-          return {
-            connectionId: connection._id,
-            senior: connection.seniorId,
-            latestCheckin: seniorCheckins[0] || null,
-          };
-        });
-
-        setSeniorList(seniorsWithCheckin);
-        setPendingList(pending);
-        setAllSeniors(usersData.filter((u) => u.role === "Senior"));
-      } else {
-        setError("Failed to load data.");
+      if (!alertsOk) {
+        alert("Failed to check existing alerts.");
+        return;
       }
-    } catch (err) {
-      setError("Error connecting to server.");
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const getConnectionStatus = (seniorId) => {
-    const conn = connections.find((c) => {
-      const cgId = c.caregiverId?._id || c.caregiverId;
-      const srId = c.seniorId?._id || c.seniorId;
-      return cgId === caregiverId && srId === seniorId;
-    });
-    return conn ? conn.status : null;
-  };
+      const alreadyExists = alertsData.some((alert) => {
+        const alertSeniorId = alert.seniorId?._id || alert.seniorId;
+        const alertCaregiverId = alert.caregiverId?._id || alert.caregiverId;
 
-  const handleSendRequest = async (senior) => {
-    setSending(senior._id);
-    try {
-      const res = await fetch("http://localhost:5000/api/connections", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          seniorId: senior._id,
-          caregiverId: caregiverId,
-          requestedBy: "caregiver",
-          status: "pending",
-        }),
+        return (
+          alert.type === "checkin_request" &&
+          alertSeniorId === senior._id &&
+          alertCaregiverId === caregiverId &&
+          !alert.isRead
+        );
       });
 
-      if (res.ok) {
-        fetchData();
+      if (alreadyExists) {
+        alert("A check-in request is already active for this senior.");
+        return;
+      }
+
+      const { ok } = await api("/api/alerts", {
+        method: "POST",
+        body: {
+          seniorId: senior._id,
+          caregiverId: caregiverId,
+          type: "checkin_request",
+          message: `${user.fullName} would like to check in with you. Please reply.`,
+          priority: "medium",
+          isRead: false,
+        },
+      });
+
+      if (ok) {
+        alert("Check-in request sent.");
       } else {
-        alert("Failed to send request.");
+        alert("Failed to send check-in request.");
       }
     } catch {
-      alert("Error connecting to server.");
-    } finally {
-      setSending(null);
+      alert("Failed to send check-in request.");
     }
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const connResult = await api("/api/connections/my-seniors");
+        const connectionsData = connResult.data;
+        const checkinResult = await api("/api/checkins");
+        const checkinsData = checkinResult.data;
+
+        if (connResult.ok && checkinResult.ok) {
+          const seniorsWithLatestCheckin = connectionsData.map((connection) => {
+            const seniorCheckins = checkinsData.filter((checkin) => {
+              return (
+                checkin.seniorId &&
+                checkin.seniorId._id === connection.seniorId._id
+              );
+            });
+
+            seniorCheckins.sort((a, b) => {
+              return new Date(b.submittedAt) - new Date(a.submittedAt);
+            });
+
+            const latestCheckin =
+              seniorCheckins.length > 0 ? seniorCheckins[0] : null;
+
+            return {
+              connectionId: connection._id,
+              senior: connection.seniorId,
+              latestCheckin: latestCheckin,
+            };
+          });
+
+          setSeniorList(seniorsWithLatestCheckin);
+        } else {
+          setError("Failed to load seniors or check-ins.");
+        }
+      } catch (error) {
+        setError("Error connecting to server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <div className="page">
       <div className="header">
         <h1>My Seniors</h1>
-        <button onClick={fetchData} style={{ marginTop: "8px" }}>Refresh Check-Ins</button>
       </div>
 
-      {loading && <p className="message">Loading...</p>}
+      {loading && <p className="message">Loading seniors...</p>}
+
       {error && <p className="message">{error}</p>}
 
-      {!loading && !error && (
-        <>
-          {/* All seniors in the system */}
-          <h2>All Seniors</h2>
-          {allSeniors.length === 0 && (
-            <p className="message">No seniors registered in the system.</p>
-          )}
-          {allSeniors.map((senior) => {
-            const status = getConnectionStatus(senior._id);
-            const checkinItem = seniorList.find(
-              (item) => item.senior._id === senior._id
-            );
-            return (
-              <div key={senior._id} className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px" }}>
-                {/* Senior info — left */}
-                <div>
-                  <p><strong>Name:</strong> {senior.fullName}</p>
-                  <p><strong>Email:</strong> {senior.email}</p>
-                  <p><strong>Phone:</strong> {senior.phone}</p>
-                  <div style={{ marginTop: "8px" }}>
-                    {status === "accepted" && (
-                      <span style={{ color: "green" }}>Connected</span>
-                    )}
-                    {status === "pending" && (
-                      <span style={{ color: "orange" }}>Request Pending</span>
-                    )}
-                    {status === "rejected" && (
-                      <span style={{ color: "red" }}>Request Rejected</span>
-                    )}
-                    {!status && (
-                      <button
-                        onClick={() => handleSendRequest(senior)}
-                        disabled={sending === senior._id}
-                        style={{ padding: "6px 14px", cursor: "pointer" }}
-                      >
-                        {sending === senior._id ? "Sending..." : "Send Request"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Latest check-in — right, only for connected seniors */}
-                {checkinItem && (
-                  <div style={{ borderLeft: "2px solid #ccc", paddingLeft: "16px", minWidth: "200px" }}>
-                    <p><strong>Latest Check-In</strong></p>
-                    {checkinItem.latestCheckin ? (
-                      <>
-                        <p><strong>Status:</strong> {checkinItem.latestCheckin.status}</p>
-                        {checkinItem.latestCheckin.notes && (
-                          <p><strong>Notes:</strong> {checkinItem.latestCheckin.notes}</p>
-                        )}
-                        <p><strong>Submitted:</strong> {new Date(checkinItem.latestCheckin.submittedAt).toLocaleString()}</p>
-                      </>
-                    ) : (
-                      <p style={{ color: "#999" }}>No check-ins yet.</p>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </>
+      {!loading && !error && seniorList.length === 0 && (
+        <p className="message">No seniors found.</p>
       )}
+
+      {!loading &&
+        !error &&
+        seniorList.map((item) => (
+          <div key={item.connectionId} className="card">
+            <p>
+              <UserAvatar
+                userId={item.senior._id}
+                fullName={item.senior.fullName}
+                size={36}
+                style={{ marginRight: 8 }}
+              />
+              <strong>Name:</strong> {item.senior.fullName}
+            </p>
+
+            <p>
+              <strong>Email:</strong> {item.senior.email}
+            </p>
+
+            <p>
+              <strong>Phone:</strong> {item.senior.phone}
+            </p>
+
+            <p>
+              <strong>Role:</strong> {item.senior.role}
+            </p>
+
+            <button
+              className="btn"
+              onClick={() => handleSendCheckinRequest(item.senior)}
+            >
+              Send Check-In Request
+            </button>
+
+            <hr />
+
+            <h3>Latest Check-In</h3>
+
+            {item.latestCheckin ? (
+              <div>
+                <p>
+                  <strong>Status:</strong> {item.latestCheckin.status}
+                </p>
+
+                <p>
+                  <strong>Notes:</strong> {item.latestCheckin.notes}
+                </p>
+
+                <p>
+                  <strong>Submitted At:</strong>{" "}
+                  {new Date(item.latestCheckin.submittedAt).toLocaleString()}
+                </p>
+              </div>
+            ) : (
+              <p>No check-ins submitted yet.</p>
+            )}
+          </div>
+        ))}
     </div>
   );
 }

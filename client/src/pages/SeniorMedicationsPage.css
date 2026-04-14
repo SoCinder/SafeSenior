@@ -1,35 +1,64 @@
 .page {
-  max-width: 900px;
-  margin: 60px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-family: Arial;
-  background: white;
+  max-width: 920px;
+  margin: 48px auto;
+  padding: 32px 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  font-family: 'Inter', Arial, sans-serif;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
 }
 
 .header {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+}
+
+.header h1, .header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a2e;
+  letter-spacing: -0.3px;
 }
 
 .table-box {
   overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 14px;
 }
 
 .table th {
-  background-color: #2d89ef;
+  background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%);
   color: white;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
 }
 
 .table th,
 .table td {
-  border: 1px solid #ddd;
-  padding: 10px;
+  border: none;
+  border-bottom: 1px solid #f0f2f5;
+  padding: 13px 16px;
+}
+
+.table td {
+  color: #1a1a2e;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table tr:hover td {
+  background-color: #eaf4fb;
 }
 
 .center {
@@ -37,6 +66,18 @@
 }
 
 .btn {
-  padding: 8px 12px;
+  padding: 8px 16px;
   cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  background: #c0392b;
+  color: white;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: #96281b;
+  transform: translateY(-1px);
 }

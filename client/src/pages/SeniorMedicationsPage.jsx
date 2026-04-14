@@ -1,12 +1,68 @@
 import { useEffect, useState } from "react";
 import "../pages/SeniorMedicationsPage.css";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function SeniorMedicationsPage() {
   const [medications, setMedications] = useState([]);
   const [message, setMessage] = useState("");
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const userId = user._id || user.id;
+  const { user } = useAuth();
+  const userId = user?._id || user?.id;
+
+  const handleMissed = async (medication, reminderIndex) => {
+    try {
+      const { ok, data } = await api(
+        `/api/medications/${medication._id}/reminders/${reminderIndex}/missed`,
+        { method: "PUT" },
+      );
+
+      if (!ok) {
+        setMessage(data?.message || "Failed to update medication");
+      }
+    } catch {
+      setMessage("Error updating medication");
+    }
+  };
+
+  const checkMissedMedications = async (medicationsList) => {
+    const now = new Date();
+    const today = now.toISOString().split("T")[0];
+
+    for (const medication of medicationsList) {
+      const medicationDate = medication.date.split("T")[0];
+
+      for (let index = 0; index < medication.dailyReminders.length; index++) {
+        const reminder = medication.dailyReminders[index];
+
+        // only process reminders that are still pending
+        if (reminder.status !== "pending") {
+          continue;
+        }
+
+        // if medication date is before today, mark as missed
+        if (medicationDate < today) {
+          await handleMissed(medication, index);
+          continue;
+        }
+
+        // only check today's reminders for the 2-hour grace period
+        if (medicationDate === today) {
+          const [hours, minutes] = reminder.time.split(":").map(Number);
+
+          const reminderDateTime = new Date();
+          reminderDateTime.setHours(hours, minutes, 0, 0);
+
+          const diffInMinutes = (now - reminderDateTime) / 60000;
+
+          // only mark as missed if more than 2 hours late
+          if (diffInMinutes > 120) {
+            await handleMissed(medication, index);
+          }
+        }
+      }
+    }
+  };
 
   const fetchMedications = async () => {
     if (!userId) {
@@ -15,16 +71,20 @@ function SeniorMedicationsPage() {
     }
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/medications/senior/${userId}`,
-      );
+      const { ok, data } = await api(`/api/medications/senior/${userId}`);
 
-      const data = await response.json();
+      if (ok) {
+        await checkMissedMedications(data);
 
-      if (response.ok) {
-        setMedications(data);
+        const refreshResult = await api(`/api/medications/senior/${userId}`);
+
+        if (refreshResult.ok) {
+          setMedications(refreshResult.data);
+        } else {
+          setMedications(data);
+        }
       } else {
-        setMessage(data.message || "Failed to load medications");
+        setMessage(data?.message || "Failed to load medications");
       }
     } catch {
       setMessage("Error loading medications");
@@ -37,26 +97,20 @@ function SeniorMedicationsPage() {
 
   const handleTaken = async (medicationId, reminderIndex) => {
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
+      const { ok, data } = await api(
+        `/api/medications/${medicationId}/reminders/${reminderIndex}/taken`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            note: "",
-          }),
+          body: { note: "" },
         },
       );
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (ok) {
         setMessage("Medication marked as taken");
         fetchMedications();
+        window.dispatchEvent(new Event("medicationsUpdated"));
       } else {
-        setMessage(data.message || "Failed to update medication");
+        setMessage(data?.message || "Failed to update medication");
       }
     } catch {
       setMessage("Error updating medication");
@@ -76,7 +130,7 @@ function SeniorMedicationsPage() {
               <th>Name</th>
               <th>Dose</th>
               <th>Date</th>
-              <th>End Date</th>
+              <th>Duration</th>
               <th>Instructions</th>
               <th>Reminder Times</th>
               <th>Action</th>
@@ -91,38 +145,34 @@ function SeniorMedicationsPage() {
                 </td>
               </tr>
             ) : (
-              medications.map((medication) => (
-                <tr key={medication._id}>
-                  <td>{medication.name}</td>
-                  <td>{medication.dose}</td>
-                  <td>{new Date(medication.date).toLocaleDateString()}</td>
-                  <td>{medication.endDate ? new Date(medication.endDate).toLocaleDateString() : ""}</td>
-                  <td>{medication.instructions}</td>
-                  <td>
-                    {medication.dailyReminders.map((reminder, index) => (
-                      <div key={index}>
-                        {reminder.time} ({reminder.status})
-                      </div>
-                    ))}
-                  </td>
-                  <td>
-                    {medication.dailyReminders.map((reminder, index) => (
-                      <div key={index}>
-                        {reminder.status === "taken" ? (
-                          <span>Taken {reminder.time}</span>
-                        ) : (
-                          <button
-                            className="btn"
-                            onClick={() => handleTaken(medication._id, index)}
-                          >
-                            Taken {reminder.time}
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </td>
-                </tr>
-              ))
+              medications.map((medication) =>
+                medication.dailyReminders.map((reminder, index) => (
+                  <tr key={medication._id + index}>
+                    <td>{medication.name}</td>
+                    <td>{medication.dose}</td>
+                    <td>{medication.date ? medication.date.split("T")[0] : ""}</td>
+                    <td>{medication.duration}</td>
+                    <td>{medication.instructions}</td>
+                    <td>
+                      {reminder.time} ({reminder.status})
+                    </td>
+                    <td>
+                      {reminder.status === "taken" ? (
+                        <span>Taken</span>
+                      ) : reminder.status === "missed" ? (
+                        <span>Missed</span>
+                      ) : (
+                        <button
+                          className="btn"
+                          onClick={() => handleTaken(medication._id, index)}
+                        >
+                          Taken
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )),
+              )
             )}
           </tbody>
         </table>

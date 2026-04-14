@@ -1,59 +1,65 @@
 import { useState } from "react";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 function DailyCheckinPage() {
-  //store the selected check-in status
   const [status, setStatus] = useState("");
-
-  //store the optional notes
   const [notes, setNotes] = useState("");
-
-  //store a message for the user
   const [message, setMessage] = useState("");
 
-   //get logged in senior
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const seniorId = user._id || user.id;
-  
-  //handle form submission
+  const { user, token } = useAuth();
+  const seniorId = user?._id || user?.id;
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    //simple check to make sure a status was selected
     if (!status) {
       setMessage("Please select a check in status.");
       return;
     }
 
     try {
-      //send the check-in data to the backend
-      const response = await fetch("http://localhost:5000/api/checkins", {
+      const { ok, data } = await api("/api/checkins", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          //temporary senior id for testing
-          seniorId: seniorId,
+        body: {
           status: status,
           notes: notes,
-        }),
+        },
       });
 
-      //convert the response to json
-      const data = await response.json();
+      if (ok) {
+        const alertsResult = await api("/api/alerts");
 
-      //if the request worked
-      if (response.ok) {
+        if (alertsResult.ok && Array.isArray(alertsResult.data)) {
+          const requestAlerts = alertsResult.data.filter((alert) => {
+            const alertSeniorId = alert.seniorId?._id || alert.seniorId;
+            return (
+              alert.type === "checkin_request" &&
+              alertSeniorId === seniorId &&
+              !alert.isRead
+            );
+          });
+
+          for (const alert of requestAlerts) {
+            await api(`/api/alerts/${alert._id}`, {
+              method: "PUT",
+              body: {
+                isRead: true,
+              },
+            });
+          }
+        }
+
+        window.dispatchEvent(new Event("checkinRequestsUpdated"));
+
         setMessage("Daily check in submitted successfully.");
         setStatus("");
         setNotes("");
-        console.log(data);
       } else {
-        setMessage(data.message || "Failed to submit check in.");
+        setMessage(data?.message || "Failed to submit check in.");
       }
     } catch (error) {
       setMessage("Error connecting to server.");
-      console.log(error);
     }
   };
 
@@ -67,17 +73,11 @@ function DailyCheckinPage() {
         <div>
           <p>How are you feeling today?</p>
 
-          <button
-            type="button"
-            onClick={() => setStatus("All Good")}
-          >
+          <button type="button" onClick={() => setStatus("All Good")}>
             All Good
           </button>
 
-          <button
-            type="button"
-            onClick={() => setStatus("Not Feeling Good")}
-          >
+          <button type="button" onClick={() => setStatus("Not Feeling Good")}>
             Not Feeling Good
           </button>
         </div>

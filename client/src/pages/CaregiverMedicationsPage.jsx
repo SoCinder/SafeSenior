@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import MedicationModal from "../components/MedicationModal";
 import "../pages/CaregiverMedicationsPage.css";
+import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
+import UserAvatar from "../components/UserAvatar";
 
 export default function CaregiverMedicationsPage() {
   const [medications, setMedications] = useState([]);
@@ -9,10 +12,10 @@ export default function CaregiverMedicationsPage() {
   const [error, setError] = useState("");
 
   const [open, setOpen] = useState(false);
-  const [editingMed, setEditingMed] = useState(null);
+  const [selectedMedication, setSelectedMedication] = useState(null);
 
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const caregiverId = user._id || user.id;
+  const { user } = useAuth();
+  const caregiverId = user?._id || user?.id;
 
   useEffect(() => {
     fetchMedications();
@@ -22,10 +25,9 @@ export default function CaregiverMedicationsPage() {
   // fetch medications created by caregiver
   const fetchMedications = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/medications");
-      const data = await response.json();
+      const { ok, data } = await api("/api/medications");
 
-      if (response.ok) {
+      if (ok) {
         const myMedications = data.filter((med) => {
           return (
             med.caregiverId &&
@@ -48,10 +50,9 @@ export default function CaregiverMedicationsPage() {
   // fetch caregiver connections to get connected seniors
   const fetchConnections = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/connections");
-      const data = await response.json();
+      const { ok, data } = await api("/api/connections");
 
-      if (response.ok) {
+      if (ok) {
         const myConnections = data.filter((c) => {
           return (
             c.caregiverId &&
@@ -68,8 +69,12 @@ export default function CaregiverMedicationsPage() {
       }
     } catch (error) {
       setError("Failed to load seniors");
-      console.log(error);
     }
+  };
+
+  const openEdit = (med) => {
+    setSelectedMedication(med);
+    setOpen(true);
   };
 
   // delete medication
@@ -77,12 +82,9 @@ export default function CaregiverMedicationsPage() {
     if (!window.confirm("Delete this medication?")) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/medications/${id}`,
-        { method: "DELETE" },
-      );
+      const { ok } = await api(`/api/medications/${id}`, { method: "DELETE" });
 
-      if (response.ok) {
+      if (ok) {
         fetchMedications();
       } else {
         alert("Failed to delete medication");
@@ -92,66 +94,46 @@ export default function CaregiverMedicationsPage() {
     }
   };
 
-  // open edit modal
-  const handleEditOpen = (med) => {
-    setEditingMed(med);
-    setOpen(true);
-  };
-
-  // update existing medication
-  const handleUpdate = async (formData) => {
-    try {
-      const response = await fetch(
-        `http://localhost:5000/api/medications/${editingMed._id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            seniorId: formData.seniorId,
-            caregiverId: caregiverId,
-            name: formData.name,
-            dose: formData.dose,
-            date: formData.date,
-            endDate: formData.endDate,
-            instructions: formData.instructions,
-            dailyReminders: formData.dailyReminders,
-          }),
-        },
-      );
-
-      if (response.ok) {
-        setOpen(false);
-        setEditingMed(null);
-        fetchMedications();
-      } else {
-        alert("Failed to update medication");
-      }
-    } catch {
-      alert("Failed to update medication");
-    }
-  };
-
-  // create new medication
+  // create new medication or edit
   const handleSubmit = async (formData) => {
     try {
-      const response = await fetch("http://localhost:5000/api/medications", {
+      //edit existing
+      if (selectedMedication) {
+        const { ok } = await api(
+          `/api/medications/${selectedMedication._id}`,
+          {
+            method: "PUT",
+            body: formData,
+          },
+        );
+
+        if (ok) {
+          setOpen(false);
+          setSelectedMedication(null);
+          fetchMedications();
+        } else {
+          alert("Failed to update medication");
+        }
+
+        return;
+      }
+
+      //create new medication
+      const { ok } = await api("/api/medications", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+        body: {
           seniorId: formData.seniorId,
           caregiverId: caregiverId,
           name: formData.name,
           dose: formData.dose,
-          date: formData.date,
-          endDate: formData.endDate,
+          date: formData.date? formData.date.split("T")[0]: "",
+          duration: formData.duration,
           instructions: formData.instructions,
           dailyReminders: formData.dailyReminders,
-        }),
+        },
       });
 
-      if (response.ok) {
+      if (ok) {
         setOpen(false);
         fetchMedications();
       } else {
@@ -176,7 +158,13 @@ export default function CaregiverMedicationsPage() {
       {error && <div className="error">{error}</div>}
 
       <div className="top">
-        <button className="btn" onClick={() => { setEditingMed(null); setOpen(true); }}>
+        <button
+          className="btn"
+          onClick={() => {
+            setSelectedMedication(null);
+            setOpen(true);
+          }}
+        >
           Add Medication
         </button>
       </div>
@@ -189,7 +177,7 @@ export default function CaregiverMedicationsPage() {
               <th>Name</th>
               <th>Dose</th>
               <th>Date</th>
-              <th>End Date</th>
+              <th>Duration</th>
               <th>Instructions</th>
               <th>Reminder Times</th>
               <th>Actions</th>
@@ -206,11 +194,14 @@ export default function CaregiverMedicationsPage() {
             ) : (
               medications.map((med) => (
                 <tr key={med._id}>
-                  <td>{med.seniorId?.fullName}</td>
+                  <td style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <UserAvatar userId={med.seniorId?._id} fullName={med.seniorId?.fullName} size={28} />
+                    {med.seniorId?.fullName}
+                  </td>
                   <td>{med.name}</td>
                   <td>{med.dose}</td>
-                  <td>{new Date(med.date).toLocaleDateString()}</td>
-                  <td>{med.endDate ? new Date(med.endDate).toLocaleDateString() : ""}</td>
+                  <td>{med.date ? med.date.split("T")[0] : ""}</td>
+                  <td>{med.duration}</td>
                   <td>{med.instructions}</td>
                   <td>
                     {med.dailyReminders.map((r, i) => (
@@ -218,15 +209,11 @@ export default function CaregiverMedicationsPage() {
                     ))}
                   </td>
                   <td>
-                    <button
-                      className="btn-edit"
-                      onClick={() => handleEditOpen(med)}
-                    >
+                    <button className="btn-edit" onClick={() => openEdit(med)}>
                       Edit
                     </button>
                     <button
-                      className="btn-delete"
-                      onClick={() => handleDelete(med._id)}
+                      className="btn-delete" onClick={() => handleDelete(med._id)}
                     >
                       Delete
                     </button>
@@ -241,9 +228,12 @@ export default function CaregiverMedicationsPage() {
       <MedicationModal
         isOpen={open}
         connections={connections}
-        onClose={() => { setOpen(false); setEditingMed(null); }}
-        onSubmit={editingMed ? handleUpdate : handleSubmit}
-        medication={editingMed}
+        onClose={() => {
+          setOpen(false);
+          setSelectedMedication(null);
+        }}
+        onSubmit={handleSubmit}
+        initialData={selectedMedication}
       />
     </div>
   );

@@ -6,32 +6,31 @@ export default function MedicationModal({
   connections,
   onClose,
   onSubmit,
-  medication,
+  initialData,
 }) {
   const [formData, setFormData] = useState({
     seniorId: "",
     name: "",
     dose: "",
     date: "",
-    endDate: "",
+    duration: "",
     instructions: "",
     dailyReminders: [{ time: "" }],
   });
 
   useEffect(() => {
     if (isOpen) {
-      if (medication) {
+      if (initialData) {
         setFormData({
-          seniorId: medication.seniorId?._id || medication.seniorId || "",
-          name: medication.name || "",
-          dose: medication.dose || "",
-          date: medication.date ? medication.date.split("T")[0] : "",
-          endDate: medication.endDate ? medication.endDate.split("T")[0] : "",
-          instructions: medication.instructions || "",
-          dailyReminders:
-            medication.dailyReminders?.length
-              ? medication.dailyReminders.map((r) => ({ time: r.time }))
-              : [{ time: "" }],
+          seniorId: initialData.seniorId?._id || initialData.seniorId,
+          name: initialData.name,
+          dose: initialData.dose,
+          date: initialData.date ? initialData.date.split("T")[0] : "",
+          duration: initialData.duration,
+          instructions: initialData.instructions,
+          dailyReminders: initialData.dailyReminders.map((r) => ({
+            time: r.time,
+          })),
         });
       } else {
         setFormData({
@@ -39,13 +38,13 @@ export default function MedicationModal({
           name: "",
           dose: "",
           date: "",
-          endDate: "",
+          duration: "",
           instructions: "",
           dailyReminders: [{ time: "" }],
         });
       }
     }
-  }, [isOpen, medication]);
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -93,7 +92,7 @@ export default function MedicationModal({
     <div className="overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-top">
-          <h2>{medication ? "Edit Medication" : "Add Medication"}</h2>
+          <h2>Add Medication</h2>
           <button className="close" onClick={onClose}>
             x
           </button>
@@ -130,11 +129,10 @@ export default function MedicationModal({
             required
           />
 
-          <label>End Date</label>
+          <label>Duration</label>
           <input
-            type="date"
-            name="endDate"
-            value={formData.endDate}
+            name="duration"
+            value={formData.duration}
             onChange={change}
             required
           />
@@ -175,7 +173,7 @@ export default function MedicationModal({
               Cancel
             </button>
             <button type="submit" className="btn">
-              Save
+              {initialData ? "Update" : "Save"}
             </button>
           </div>
         </form>

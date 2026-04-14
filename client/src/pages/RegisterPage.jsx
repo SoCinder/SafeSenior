@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../utils/api";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -11,6 +13,7 @@ export default function RegisterPage() {
     emergencyContactPhone: "",
   });
 
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
@@ -21,34 +24,38 @@ export default function RegisterPage() {
     }));
   };
 
+  const navigate = useNavigate();
+
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage("");
     setIsError(false);
 
+    if (formData.password !== confirmPassword) {
+      setIsError(true);
+      setMessage("Passwords do not match.");
+      return;
+    }
+
     try {
-      const res = await fetch("http://localhost:5000/api/auth/register", {
+      const { ok, data } = await api("/api/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        body: formData,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
+      if (!ok) {
         setIsError(true);
-        setMessage(data.error || data.message || "Registration failed.");
+        setMessage(data?.error || data?.message || "Registration failed.");
         return;
       }
-
-      localStorage.setItem("token", data.token);
+      // Don't auto-login: redirect to login and prefill credentials
       setIsError(false);
-      setMessage("Registration successful.");
+      setMessage("Registration successful. Redirecting to login...");
 
-      console.log("Registered user:", data.user);
-      console.log("Token:", data.token);
+      // navigate to login and pass email/password to autofill
+      navigate("/login", {
+        state: { email: formData.email, password: formData.password },
+      });
     } catch (error) {
       console.error(error);
       setIsError(true);
@@ -121,6 +128,18 @@ export default function RegisterPage() {
           </div>
 
           <div style={{ marginBottom: "12px" }}>
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              minLength={6}
+              style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
+            />
+          </div>
+
+          <div style={{ marginBottom: "12px" }}>
             <label>Role</label>
             <select
               name="role"
@@ -130,7 +149,6 @@ export default function RegisterPage() {
             >
               <option value="Senior">Senior</option>
               <option value="Caregiver">Caregiver</option>
-              <option value="Admin">Admin</option>
             </select>
           </div>
 
