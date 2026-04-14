@@ -254,6 +254,7 @@ const checkMissedCheckins = async () => {
 
     const now = new Date();
 
+    //2 PM daily check-in
     const cutoff = new Date();
     cutoff.setHours(14, 0, 0, 0);
 

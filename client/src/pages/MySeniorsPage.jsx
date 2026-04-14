@@ -145,6 +145,14 @@ function MySeniorsPage() {
               <strong>Role:</strong> {item.senior.role}
             </p>
 
+            <p>
+              <strong>Emergency Contact Name:</strong> {item.senior.emergencyContactName || "N/A"}
+            </p>
+
+            <p>
+              <strong>Emergency Contact Phone:</strong> {item.senior.emergencyContactPhone || "N/A"}
+            </p>
+
             <button
               className="btn"
               onClick={() => handleSendCheckinRequest(item.senior)}
