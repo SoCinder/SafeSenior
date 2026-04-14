@@ -50,6 +50,8 @@ function DailyCheckinPage() {
           }
         }
 
+        window.dispatchEvent(new Event("checkinRequestsUpdated"));
+
         setMessage("Daily check in submitted successfully.");
         setStatus("");
         setNotes("");

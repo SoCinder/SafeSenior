@@ -447,6 +447,25 @@ const checkCheckinRequests = async () => {
     return () => clearInterval(intervalId);
   }, [user]);
 
+  /* Refresh check-in request popup immediately when a senior submits a check-in */
+  useEffect(() => {
+    const handleCheckinRequestUpdated = () => {
+      checkCheckinRequests();
+    };
+
+    window.addEventListener(
+      "checkinRequestsUpdated",
+      handleCheckinRequestUpdated,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "checkinRequestsUpdated",
+        handleCheckinRequestUpdated,
+      );
+    };
+  }, [user]);
+
   return (
     <div className="app-shell">
       {!hideNavbar && <Navbar />}

@@ -30,9 +30,7 @@ function SeniorMedicationsPage() {
     const today = now.toISOString().split("T")[0];
 
     for (const medication of medicationsList) {
-      const medicationDate = new Date(medication.date)
-        .toISOString()
-        .split("T")[0];
+      const medicationDate = medication.date.split("T")[0];
 
       for (let index = 0; index < medication.dailyReminders.length; index++) {
         const reminder = medication.dailyReminders[index];
@@ -152,7 +150,7 @@ function SeniorMedicationsPage() {
                   <tr key={medication._id + index}>
                     <td>{medication.name}</td>
                     <td>{medication.dose}</td>
-                    <td>{new Date(medication.date).toLocaleDateString()}</td>
+                    <td>{medication.date ? medication.date.split("T")[0] : ""}</td>
                     <td>{medication.duration}</td>
                     <td>{medication.instructions}</td>
                     <td>
