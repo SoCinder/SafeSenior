@@ -126,7 +126,7 @@ export default function CaregiverMedicationsPage() {
           caregiverId: caregiverId,
           name: formData.name,
           dose: formData.dose,
-          date: formData.date,
+          date: formData.date? formData.date.split("T")[0]: "",
           duration: formData.duration,
           instructions: formData.instructions,
           dailyReminders: formData.dailyReminders,
@@ -200,7 +200,7 @@ export default function CaregiverMedicationsPage() {
                   </td>
                   <td>{med.name}</td>
                   <td>{med.dose}</td>
-                  <td>{new Date(med.date).toLocaleDateString()}</td>
+                  <td>{med.date ? med.date.split("T")[0] : ""}</td>
                   <td>{med.duration}</td>
                   <td>{med.instructions}</td>
                   <td>
