@@ -1,0 +1,97 @@
+.page {
+  max-width: 700px;
+  margin: 60px auto;
+  padding: 0 16px;
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #3949ab;
+}
+
+/* Card */
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.card h2 {
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #3949ab;
+}
+
+.card p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Select */
+.card select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* Buttons */
+.card button {
+  padding: 10px 18px;
+  margin-right: 10px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.card button:hover {
+  transform: translateY(-2px);
+}
+
+.card button:first-of-type {
+  background: #3949ab;
+  color: #fff;
+}
+
+.card button:first-of-type:hover {
+  background: #2c387e;
+}
+
+.card button:last-of-type {
+  background: #dc3545;
+  color: #fff;
+}
+
+.card button:last-of-type:hover {
+  background: #b52a3a;
+}
+
+/* Message */
+.message {
+  margin: 12px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2e7d32; /* default green for success */
+}
+
+.message.error {
+  color: #c62828;
+}

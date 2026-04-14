@@ -1,0 +1,54 @@
+.account-inactive-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+  padding: 40px;
+  background: #f9f9f9;
+}
+
+.account-inactive-box {
+  max-width: 500px;
+  text-align: center;
+  background: #fff;
+  padding: 32px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.account-inactive-box h1 {
+  color: #dc3545;
+  margin-bottom: 16px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.account-inactive-box p {
+  font-size: 16px;
+  color: #444;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.account-inactive-box p:last-of-type {
+  color: #666;
+  margin-bottom: 0;
+}
+
+.back-btn {
+  margin-top: 24px;
+  padding: 10px 24px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: none;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.back-btn:hover {
+  background: #0056b3;
+  transform: translateY(-2px);
+}

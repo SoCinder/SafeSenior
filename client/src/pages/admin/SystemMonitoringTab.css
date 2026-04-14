@@ -1,0 +1,68 @@
+.system-monitoring-container {
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+}
+
+.system-monitoring-container h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.admin-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.admin-card h3 {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #3949ab;
+}
+
+.admin-card p {
+  font-size: 16px;
+  color: #333;
+}
+
+/* Specific highlights */
+.uptime-value {
+  font-size: 42px;
+  font-weight: bold;
+  color: #28a745;
+}
+
+.memory-percentage {
+  color: #007bff;
+  font-weight: 500;
+}
+
+.status-value {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.status-healthy {
+  color: #28a745;
+}
+
+.status-unhealthy {
+  color: #dc3545;
+}

@@ -1,29 +1,36 @@
 .reminder-popup {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 24px;
+  right: 24px;
   background: white;
-  border: 2px solid #ccc;
-  padding: 15px;
-  border-radius: 8px;
+  border: 1.5px solid #27ae60;
+  border-left: 4px solid #27ae60;
+  padding: 18px 20px;
+  border-radius: 12px;
   z-index: 1000;
-  width: 280px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  width: 300px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+  font-family: 'Inter', Arial, sans-serif;
 }
 
 .reminder-popup h3 {
   margin-top: 0;
   margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a2e;
 }
 
 .reminder-item {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .reminder-item p {
   margin: 0;
+  font-size: 13px;
+  color: #555e6d;
 }
 
 .reminder-btn {
-  margin-top: 10px;
+  margin-top: 12px;
 }

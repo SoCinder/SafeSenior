@@ -1,0 +1,97 @@
+.system-logs-container {
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+}
+
+.system-logs-container h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Filter bar */
+.logs-filter {
+  margin-bottom: 25px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.logs-filter input[type="text"],
+.logs-filter input[type="date"] {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.logs-filter button {
+  padding: 10px 20px;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.logs-filter button:hover {
+  background: #0056b3;
+  transform: translateY(-2px);
+}
+
+/* Logs list */
+.logs-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.log-item {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.log-item strong {
+  color: #3949ab;
+}
+
+.log-item small {
+  color: #555;
+  font-size: 12px;
+}
+
+/* Pagination */
+.logs-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.logs-pagination button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  background: #fff;
+  transition: background 0.3s ease;
+}
+
+.logs-pagination button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.logs-pagination button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.logs-pagination span {
+  font-size: 14px;
+}
