@@ -1,0 +1,36 @@
+.checkin-popup {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  background: white;
+  border: 1.5px solid #e67e22;
+  border-left: 4px solid #e67e22;
+  padding: 18px 20px;
+  border-radius: 12px;
+  z-index: 1000;
+  width: 300px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+.checkin-popup h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.checkin-popup-item {
+  margin-bottom: 10px;
+}
+
+.checkin-popup-item p {
+  margin: 0;
+  font-size: 13px;
+  color: #555e6d;
+}
+
+.checkin-popup-btn {
+  margin-top: 12px;
+}
