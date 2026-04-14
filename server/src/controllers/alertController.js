@@ -1,13 +1,11 @@
 const Alert = require("../models/Alert");
-const { checkMissedMedications } = require("../services/clockAlertService");
 
 //function to get all alerts
 const getAllAlerts = async (req, res) => {
   try {
     const alerts = await Alert.find()
       .populate("seniorId")
-      .populate("caregiverId")
-      .populate("medicationId", "name");
+      .populate("caregiverId");
 
     res.status(200).json(alerts);
   } catch (error) {
@@ -75,21 +73,10 @@ const deleteAlert = async (req, res) => {
   }
 };
 
-// Scans all pending medication reminders and creates missed_medication alerts
-const checkMissedMedicationAlerts = async (req, res) => {
-  try {
-    const alerts = await checkMissedMedications();
-    res.status(200).json({ created: alerts.length, alerts });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
 module.exports = {
   getAllAlerts,
   getAlertById,
   createAlert,
   updateAlert,
   deleteAlert,
-  checkMissedMedicationAlerts,
 };

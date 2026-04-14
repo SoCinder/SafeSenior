@@ -28,7 +28,7 @@ const connectionSchema = new mongoose.Schema(
         type: String,
         
         //only allow these values
-        enum: ["senior", "caregiver"],
+        enum: ["senior", "caregiver", "admin"],
         required: true
     },
 
@@ -51,7 +51,7 @@ const connectionSchema = new mongoose.Schema(
 
         manageMedications: {
             type: Boolean,
-            default: true
+            default: false
         }
     }
 },

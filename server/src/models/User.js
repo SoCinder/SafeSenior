@@ -45,6 +45,16 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+
+    isActive: { 
+      type: Boolean, 
+      default: true 
+    },
+
+    profilePicture: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+    },
   },
   {
     //automatically add createdAt and updatedAt fields

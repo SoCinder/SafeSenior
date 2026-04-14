@@ -110,6 +110,9 @@ export default function LoginPage() {
         margin: "0 auto"
       }}
     >
+      <div style={{ textAlign: "center", marginBottom: "16px" }}>
+        <img src="/Red_Cross_Symbol.png" alt="SafeSenior" style={{ height: "60px" }} />
+      </div>
       <h2 style={{ textAlign: "center" }}>SafeSenior Login</h2>
 
       {message && (

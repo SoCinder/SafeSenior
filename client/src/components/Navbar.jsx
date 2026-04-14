@@ -15,7 +15,10 @@ function Navbar() {
 
   return (
     <div className="navbar">
-      <Link to="/" className="navbar-title">SafeSenior</Link>
+      <Link to="/" className="navbar-title">
+        <img src="/Red_Cross_Symbol.png" alt="" style={{ height: "28px", marginRight: "8px", verticalAlign: "middle", background: "white", borderRadius: "50%", padding: "3px" }} />
+        SafeSenior
+      </Link>
 
       <div className="navbar-links">
         {user && <Link to="/" className="nav-link">Home</Link>}
